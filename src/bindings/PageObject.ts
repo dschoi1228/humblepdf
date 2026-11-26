@@ -5,4 +5,4 @@ import type { Shape } from "./Shape";
 import type { Signature } from "./Signature";
 import type { Text } from "./Text";
 
-export type PageObject = { "type": "highlight" } & Highlight | { "type": "rect" } & Shape | { "type": "ellipse" } & Shape | { "type": "line" } & Line | { "type": "text" } & Text | { "type": "signature" } & Signature;
+export type PageObject = { "type": "highlight" } & Highlight | { "type": "underline" } & Highlight | { "type": "strikeout" } & Highlight | { "type": "rect" } & Shape | { "type": "ellipse" } & Shape | { "type": "line" } & Line | { "type": "text" } & Text | { "type": "signature" } & Signature;

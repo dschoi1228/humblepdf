@@ -157,9 +157,9 @@ fn validate_objects(model: &model::Document) -> Result<()> {
             return Err(bad(id, "duplicate id"));
         }
         match o {
-            O::Highlight(h) => {
+            O::Highlight(h) | O::Underline(h) | O::StrikeOut(h) => {
                 if h.quads.is_empty() {
-                    return Err(bad(id, "highlight without quads"));
+                    return Err(bad(id, "text markup without quads"));
                 }
                 if !h.quads.iter().flatten().all(|p| finite(&[p.x, p.y])) {
                     return Err(bad(id, "non-finite coordinate"));

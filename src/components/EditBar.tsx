@@ -1,6 +1,20 @@
 // Second toolbar row (D29): editing tools on the left, properties of the selected object
 // (or of the current draw tool) on the right.
-import { Ban, Circle, Highlighter, MousePointer2, MoveUpRight, Settings2, Signature, Slash, Square, Trash2, Type } from "lucide-react";
+import {
+  Ban,
+  Circle,
+  Highlighter,
+  MousePointer2,
+  MoveUpRight,
+  Settings2,
+  Signature,
+  Slash,
+  Square,
+  Strikethrough,
+  Trash2,
+  Type,
+  Underline,
+} from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import type { PageObject } from "../bindings/PageObject";
 import { deleteSelectedObject, setProps } from "../app/objectActions";
@@ -31,6 +45,8 @@ import { Divider, IconButton } from "./IconButton";
 const TOOL_ICONS: Record<Tool, ReactNode> = {
   select: <MousePointer2 />,
   highlight: <Highlighter />,
+  underline: <Underline />,
+  strikeout: <Strikethrough />,
   rect: <Square />,
   ellipse: <Circle />,
   line: <Slash />,
@@ -171,6 +187,10 @@ function Properties(props: { kind: DrawTool; values: PropsPatch }) {
       </>
     );
   }
+  if (props.kind === "underline" || props.kind === "strikeout") {
+    // Opacity stays 100% (D51).
+    return <Swatches label={t.editor.color} colors={PALETTE} value={v.color ?? null} onPick={(c) => c && setProps({ color: c })} testId="color" />;
+  }
   if (props.kind === "line" || props.kind === "arrow") {
     return (
       <>
@@ -260,7 +280,7 @@ export function EditBar() {
       {TOOLS.map((tl) => (
         <IconButton
           key={tl}
-          label={`${t.editor.tools[tl]} (${TOOL_KEYS[tl].slice(3)})${tl === "highlight" ? `: ${t.editor.highlightTip}` : ""}`}
+          label={`${t.editor.tools[tl]} (${TOOL_KEYS[tl].slice(3)})${tl === "highlight" ? `: ${t.editor.highlightTip}` : tl === "underline" || tl === "strikeout" ? `: ${t.editor.markupTip}` : ""}`}
           pressed={tool === tl}
           disabled={empty}
           onClick={() => chooseTool(tl)}
@@ -272,7 +292,15 @@ export function EditBar() {
       <Divider />
       <div className="flex items-center gap-3" data-testid="properties">
         {kind && values ? (
-          <Properties kind={kind} values={values} />
+          <>
+            <Properties kind={kind} values={values} />
+            {!selected && (tool === "underline" || tool === "strikeout") && (
+              // They mark page text only, so say where to drag (D51).
+              <span className="text-xs text-neutral-500" data-testid="markup-tip">
+                {t.editor.markupTip}
+              </span>
+            )}
+          </>
         ) : tool === "signature" && !selected ? (
           <SignaturePicker />
         ) : (

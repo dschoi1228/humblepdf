@@ -38,6 +38,8 @@ pub fn decode_text_string(o: &Object) -> Option<String> {
 fn drawn_box(o: &PageObject, fonts: &mut Option<FontSet>) -> Option<Rect> {
     Some(match o {
         PageObject::Highlight(h) => appearance::highlight(h).bbox,
+        PageObject::Underline(h) => appearance::underline(h).bbox,
+        PageObject::StrikeOut(h) => appearance::strikeout(h).bbox,
         PageObject::Rect(s) => appearance::rect(s).bbox,
         PageObject::Ellipse(s) => appearance::ellipse(s).bbox,
         PageObject::Line(l) => appearance::line(l).bbox,

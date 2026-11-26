@@ -47,6 +47,8 @@ function boundsOf(points: Point[]): Rect {
 export function objectBounds(o: PageObject): Rect | null {
   switch (o.type) {
     case "highlight":
+    case "underline":
+    case "strikeout":
       return boundsOf(o.quads.flat());
     case "rect":
     case "ellipse":
@@ -65,6 +67,8 @@ export function objectBounds(o: PageObject): Rect | null {
 function mapPoints(o: PageObject, f: (p: Point) => Point): PageObject {
   switch (o.type) {
     case "highlight":
+    case "underline":
+    case "strikeout":
       return { ...o, quads: o.quads.map((q) => q.map(f) as [Point, Point, Point, Point]) };
     case "rect":
     case "ellipse":
@@ -228,6 +232,9 @@ export function hitTest(objects: readonly PageObject[], p: Point, tol: number): 
     const o = objects[i];
     switch (o.type) {
       case "highlight":
+      case "underline":
+      case "strikeout":
+        // The whole line box picks a text markup, not only its thin line (D51).
         if (o.quads.some((q) => contains(inflate(boundsOf(q), tol), p))) return o.id;
         break;
       case "rect":
@@ -277,8 +284,9 @@ export type NewObjectInput = {
 /** The object a draw tool makes from a press and a drag (or click); null for none. */
 export function newObject(input: NewObjectInput): PageObject | null {
   const { tool, id, start, box, axes } = input;
-  // Text is made by the text editor, not by dragging.
-  if (tool === "text") return null;
+  // Text is made by the text editor, not by dragging; underlines and strikeouts only over
+  // page text (D51).
+  if (tool === "text" || tool === "underline" || tool === "strikeout") return null;
   const end = input.end ? clampPoint(input.end, box) : null;
 
   if (tool === "line" || tool === "arrow") {
@@ -328,11 +336,14 @@ export function newObject(input: NewObjectInput): PageObject | null {
   return { type: tool, id, rect, ...(input.props as ShapeProps) };
 }
 
+/** Objects made over page text: one quad per line (SPEC 6.5). */
+export type TextMarkupType = "highlight" | "underline" | "strikeout";
+
 /** Thinnest side (pt) of a text highlight quad that is kept; thinner ones are empty runs. */
 export const MIN_QUAD_SIDE = 0.5;
 
 /**
- * Highlight over page text (M13, D48): one quad per line, already in quad point order
+ * Highlight, underline or strikeout over page text (M13 D48, M16 D51): one quad per line, already in quad point order
  * (upper left, upper right, lower left, lower right as the text reads). Points are clamped
  * to the page box; quads left without area are dropped. Null when none is left.
  */
@@ -341,6 +352,7 @@ export function highlightFromQuads(
   quads: readonly (readonly [Point, Point, Point, Point])[],
   props: HighlightProps,
   box: Rect,
+  type: TextMarkupType = "highlight",
 ): PageObject | null {
   const kept = quads
     .map((q) => q.map((p) => clampPoint(p, box)) as [Point, Point, Point, Point])
@@ -349,7 +361,7 @@ export function highlightFromQuads(
       return b.x1 - b.x0 >= MIN_QUAD_SIDE && b.y1 - b.y0 >= MIN_QUAD_SIDE;
     });
   if (!kept.length) return null;
-  return { type: "highlight", id, quads: kept, color: props.color, opacity: props.opacity };
+  return { type, id, quads: kept, color: props.color, opacity: props.opacity };
 }
 
 /** Width of a new signature as a fraction of the page width on screen (SPEC 6.8). */

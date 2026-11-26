@@ -26,6 +26,7 @@ export type HelpAction =
   | "deletePages"
   | "tools"
   | "highlightText"
+  | "markText"
   | "textNewLine"
   | "textCommit"
   | "textCancel"
@@ -96,11 +97,13 @@ export const HELP: HelpEntry[] = [
   {
     group: "tools",
     action: "tools",
-    keys: ["V", "T", "H", "R", "O", "L", "A", "S"],
+    keys: ["V", "T", "H", "U", "X", "R", "O", "L", "A", "S"],
     probes: [
       [{ code: "KeyV" }, tool("select")],
       [{ code: "KeyT" }, tool("text")],
       [{ code: "KeyH" }, tool("highlight")],
+      [{ code: "KeyU" }, tool("underline")],
+      [{ code: "KeyX" }, tool("strikeout")],
       [{ code: "KeyR" }, tool("rect")],
       [{ code: "KeyO" }, tool("ellipse")],
       [{ code: "KeyL" }, tool("line")],
@@ -110,6 +113,8 @@ export const HELP: HelpEntry[] = [
   },
   // With page text selected, H highlights it instead of choosing the tool (M13).
   { group: "tools", action: "highlightText", keys: ["H"] },
+  // U and X do the same with an underline or a strikeout (M16).
+  { group: "tools", action: "markText", keys: ["U", "X"] },
   // Inside the text box: handled by the text editor, not the global key map.
   { group: "text", action: "textNewLine", keys: ["Enter"] },
   { group: "text", action: "textCommit", keys: ["Ctrl+Enter"] },

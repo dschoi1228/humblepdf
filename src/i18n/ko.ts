@@ -116,6 +116,8 @@ export const ko = {
     tools: {
       select: "선택",
       highlight: "하이라이트",
+      underline: "밑줄",
+      strikeout: "취소선",
       rect: "사각형",
       ellipse: "타원",
       line: "직선",
@@ -133,6 +135,7 @@ export const ko = {
     deleteObject: "객체 삭제",
     hint: "객체를 클릭해 선택하세요. 새로 만들려면 왼쪽에서 도구를 고르세요.",
     highlightTip: "글자 위를 끌면 글자에, 빈 곳을 끌면 영역에 칠합니다",
+    markupTip: "글자 위를 끌면 그 글자에 긋습니다. 본문을 선택하고 단축키를 눌러도 됩니다",
     colors: {
       black: "검정",
       red: "빨강",
@@ -206,8 +209,9 @@ export const ko = {
       selectAll: "모든 페이지 선택",
       rotate: "페이지 왼쪽·오른쪽으로 회전",
       deletePages: "선택한 페이지 삭제 (객체를 선택하지 않았을 때)",
-      tools: "선택, 텍스트, 하이라이트, 사각형, 타원, 직선, 화살표, 서명 도구",
+      tools: "선택, 텍스트, 하이라이트, 밑줄, 취소선, 사각형, 타원, 직선, 화살표, 서명 도구",
       highlightText: "선택한 본문 텍스트를 하이라이트 (텍스트를 선택했을 때)",
+      markText: "선택한 본문 텍스트에 밑줄·취소선 (텍스트를 선택했을 때)",
       find: "본문에서 찾기",
       findNext: "다음 결과 (찾기 칸에서는 Enter)",
       findPrevious: "이전 결과 (찾기 칸에서는 Shift+Enter)",

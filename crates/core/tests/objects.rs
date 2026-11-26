@@ -1,4 +1,4 @@
-//! M3: highlights, rectangles, ellipses, lines and arrows made by the editor are saved as
+//! M3, M16: highlights, underlines, strikeouts, rectangles, ellipses, lines and arrows made by the editor are saved as
 //! standard annotations on pages of every rotation and on an image page. The output is
 //! re-parsed (CLAUDE.md completion criteria); invalid object values are refused.
 
@@ -9,12 +9,15 @@ use std::path::Path;
 use common::*;
 use humblepdf_core::CoreError;
 use humblepdf_core::export::annot::OBJECT_KEY;
+use humblepdf_core::export::appearance::markup_band;
 use humblepdf_core::export::{ExportContext, export_to_bytes};
 use humblepdf_core::model::{
     Document as Model, Highlight, Line, PageObject, Point, Quad, Rect, Shape,
 };
 use humblepdf_core::pdf_util::{as_number, resolve};
-use humblepdf_core::shape_spec::arrow_length;
+use humblepdf_core::shape_spec::{
+    MARKUP_THICKNESS_RATIO, STRIKEOUT_POSITION, UNDERLINE_POSITION, arrow_length,
+};
 use humblepdf_core::source::build_model;
 use lopdf::{Dictionary, Document, Object, ObjectId};
 
@@ -76,6 +79,37 @@ fn objects_for(page: usize, b: &Rect) -> Vec<PageObject> {
             stroke_width: 12.0,
             arrow: true,
             opacity: 0.8,
+        }),
+        // M16: text markup lines over two lines of text.
+        PageObject::Underline(Highlight {
+            id: format!("u{page}"),
+            quads: vec![
+                [
+                    p(40.0, 520.0),
+                    p(240.0, 520.0),
+                    p(40.0, 500.0),
+                    p(240.0, 500.0),
+                ],
+                [
+                    p(40.0, 495.0),
+                    p(140.0, 495.0),
+                    p(40.0, 475.0),
+                    p(140.0, 475.0),
+                ],
+            ],
+            color: BLUE,
+            opacity: 1.0,
+        }),
+        PageObject::StrikeOut(Highlight {
+            id: format!("s{page}"),
+            quads: vec![[
+                p(260.0, 520.0),
+                p(400.0, 520.0),
+                p(260.0, 500.0),
+                p(400.0, 500.0),
+            ]],
+            color: RED,
+            opacity: 1.0,
         }),
     ]
 }
@@ -202,6 +236,33 @@ fn objects_on_rotated_and_image_pages_are_standard_annotations() {
                     let all: Vec<Point> = h.quads.iter().flatten().copied().collect();
                     let g = Rect::from_points(&all).unwrap();
                     check_rect(a, &g, 0.0, &what);
+                }
+                PageObject::Underline(h) | PageObject::StrikeOut(h) => {
+                    let (expected, position): (&[u8], f64) = match obj {
+                        PageObject::Underline(_) => (b"Underline", UNDERLINE_POSITION),
+                        _ => (b"StrikeOut", STRIKEOUT_POSITION),
+                    };
+                    assert_eq!(subtype, expected, "{what}");
+                    let qp: Vec<f64> = h.quads.iter().flatten().flat_map(|p| [p.x, p.y]).collect();
+                    assert!(close(&nums(a, b"QuadPoints"), &qp), "{what}");
+                    assert!(close(&nums(a, b"C"), &h.color), "{what}");
+                    assert!((num(a, b"CA") - h.opacity).abs() < 1e-3, "{what}");
+                    // /Rect covers the painted bands: the quads are 20 pt high, so the band
+                    // is 1.2 pt thick, centered `position * 20` above each lower edge.
+                    let bands: Vec<Point> = h
+                        .quads
+                        .iter()
+                        .flat_map(|q| markup_band(q, position))
+                        .collect();
+                    let g = Rect::from_points(&bands).unwrap();
+                    check_rect(a, &g, 0.0, &what);
+                    let height = (g.x1 - g.x0).min(g.y1 - g.y0);
+                    if h.quads.len() == 1 {
+                        assert!(
+                            (height - 20.0 * MARKUP_THICKNESS_RATIO).abs() < 1e-6,
+                            "{what}"
+                        );
+                    }
                 }
                 PageObject::Rect(s) | PageObject::Ellipse(s) => {
                     let expected: &[u8] = if matches!(obj, PageObject::Rect(_)) {

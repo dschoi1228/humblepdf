@@ -11,6 +11,13 @@ pub const LINE_HEIGHT: f64 = 1.3;
 /// Stroke width range of shapes and lines, in pt (SPEC 6.6).
 pub const MIN_STROKE_WIDTH: f64 = 0.5;
 pub const MAX_STROKE_WIDTH: f64 = 12.0;
+/// Underline and strikeout lines (SPEC 6.5, D51), from the quad height `h`: thickness
+/// `max(MARKUP_MIN_THICKNESS, MARKUP_THICKNESS_RATIO * h)`, centered `UNDERLINE_POSITION * h`
+/// or `STRIKEOUT_POSITION * h` above the quad's lower edge.
+pub const MARKUP_THICKNESS_RATIO: f64 = 0.06;
+pub const MARKUP_MIN_THICKNESS: f64 = 0.5;
+pub const UNDERLINE_POSITION: f64 = 0.1;
+pub const STRIKEOUT_POSITION: f64 = 0.5;
 /// Bezier constant for a quarter ellipse.
 pub const ELLIPSE_KAPPA: f64 = 0.552_284_749_830_793_6;
 

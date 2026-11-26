@@ -217,6 +217,11 @@ pub type Rgb = [f64; 3];
 #[ts(export_to = "PageObject.ts")]
 pub enum PageObject {
     Highlight(Highlight),
+    /// Text underline (M16, D51); same fields as a highlight.
+    Underline(Highlight),
+    /// Text strikeout (M16, D51); same fields as a highlight.
+    #[serde(rename = "strikeout")]
+    StrikeOut(Highlight),
     Rect(Shape),
     Ellipse(Shape),
     Line(Line),
@@ -227,7 +232,7 @@ pub enum PageObject {
 impl PageObject {
     pub fn id(&self) -> &str {
         match self {
-            PageObject::Highlight(o) => &o.id,
+            PageObject::Highlight(o) | PageObject::Underline(o) | PageObject::StrikeOut(o) => &o.id,
             PageObject::Rect(o) | PageObject::Ellipse(o) => &o.id,
             PageObject::Line(o) => &o.id,
             PageObject::Text(o) => &o.id,
@@ -239,6 +244,8 @@ impl PageObject {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export_to = "Highlight.ts")]
+/// Quads over text: a highlight, an underline or a strikeout (the `PageObject` variant says
+/// which).
 pub struct Highlight {
     pub id: String,
     pub quads: Vec<Quad>,

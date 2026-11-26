@@ -54,6 +54,8 @@ Delete those folders to remove everything the app has stored.
 - Highlights, rectangles, ellipses, lines and arrows, saved as standard PDF annotations that
   other viewers can move or delete. Drag the highlighter over page text to mark just that
   text, line by line, or select text and press **H**
+- Underline (**U**) or strike out (**X**) page text the same way, saved as standard Underline
+  and StrikeOut annotations
 - Text in Korean, English and Japanese, saved as FreeText annotations with embedded font
   subsets
 - A signature library (PNG/JPG) and signature placement; signatures are baked into the page.

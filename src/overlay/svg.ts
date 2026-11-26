@@ -5,7 +5,7 @@
 import type { PageObject } from "../bindings/PageObject";
 import type { Rgb } from "./types";
 import { cssMatrix, type PageTransform } from "../coords";
-import { ccw, lineGeometry, rotatedImageMatrix } from "../shapes/geometry";
+import { ccw, lineGeometry, markupBand, markupPosition, rotatedImageMatrix } from "../shapes/geometry";
 import { ELLIPSE_KAPPA, LINE_HEIGHT } from "../shapes/spec";
 
 export type OverlayAssets = {
@@ -30,6 +30,15 @@ export function objectSvg(o: PageObject, assets: OverlayAssets): string {
         .map((pts) => `<polygon points="${pts}"/>`)
         .join("");
       return `<g fill="${color(o.color)}" fill-opacity="${o.opacity}" style="mix-blend-mode:multiply">${polys}</g>`;
+    }
+    case "underline":
+    case "strikeout": {
+      const position = markupPosition(o.type);
+      const polys = o.quads
+        .map((q) => markupBand(q, position).map((p) => `${num(p.x)},${num(p.y)}`).join(" "))
+        .map((pts) => `<polygon points="${pts}"/>`)
+        .join("");
+      return `<g fill="${color(o.color)}" fill-opacity="${o.opacity}">${polys}</g>`;
     }
     case "rect":
     case "ellipse": {

@@ -9,9 +9,12 @@ use lopdf::{Dictionary, Object, ObjectId, Stream, dictionary};
 
 use crate::export::image::{fmt_num as n, reference};
 use crate::font::TextRun;
-use crate::model::{Highlight, Line, Point, Rect, Rgb, Rotation, Shape, Signature, Text};
+use crate::model::{Highlight, Line, Point, Quad, Rect, Rgb, Rotation, Shape, Signature, Text};
 use crate::pdf_util::rect_to_object;
-use crate::shape_spec::{ARROW_BASE_RATIO, ELLIPSE_KAPPA, LINE_HEIGHT, arrow_length};
+use crate::shape_spec::{
+    ARROW_BASE_RATIO, ELLIPSE_KAPPA, LINE_HEIGHT, MARKUP_MIN_THICKNESS, MARKUP_THICKNESS_RATIO,
+    STRIKEOUT_POSITION, UNDERLINE_POSITION, arrow_length,
+};
 
 /// Resource name prefix used by this app (SPEC 7.5: never clash with the original).
 pub const RES_PREFIX: &str = "PdfEd";
@@ -76,6 +79,56 @@ pub fn highlight(h: &Highlight) -> Appearance {
     c.push_str("f Q\n");
     let bbox = Rect::from_points(&pts).unwrap_or(Rect::new(0.0, 0.0, 0.0, 0.0));
     form(c, bbox, gs_resources(h.opacity, true))
+}
+
+/// The band an underline or strikeout paints on one quad, as a polygon (lower-left,
+/// lower-right, upper-right, upper-left in the text's frame). `position` is the band center
+/// as a fraction of the quad height above its lower edge (SPEC 6.5, D51).
+pub fn markup_band(q: &Quad, position: f64) -> [Point; 4] {
+    let (ul, ur, ll, lr) = (q[0], q[1], q[2], q[3]);
+    let len = |a: Point, b: Point| ((a.x - b.x).powi(2) + (a.y - b.y).powi(2)).sqrt();
+    let h = (len(ul, ll) + len(ur, lr)) / 2.0;
+    if h <= 0.0 {
+        return [ll, lr, lr, ll];
+    }
+    let t = MARKUP_MIN_THICKNESS.max(MARKUP_THICKNESS_RATIO * h);
+    let (lo, hi) = (position - t / (2.0 * h), position + t / (2.0 * h));
+    let at = |a: Point, b: Point, f: f64| Point {
+        x: a.x + (b.x - a.x) * f,
+        y: a.y + (b.y - a.y) * f,
+    };
+    [
+        at(ll, ul, lo),
+        at(lr, ur, lo),
+        at(lr, ur, hi),
+        at(ll, ul, hi),
+    ]
+}
+
+/// Underline or strikeout: one filled band per quad, normal blend (SPEC 6.5, D51).
+pub fn markup(h: &Highlight, position: f64) -> Appearance {
+    let mut c = format!("q /{RES_PREFIX}GS0 gs {} rg\n", rgb(&h.color));
+    let mut pts = Vec::new();
+    for q in &h.quads {
+        let poly = markup_band(q, position);
+        let _ = write!(c, "{} {} m ", n(poly[0].x), n(poly[0].y));
+        for p in &poly[1..] {
+            let _ = write!(c, "{} {} l ", n(p.x), n(p.y));
+        }
+        c.push_str("h\n");
+        pts.extend_from_slice(&poly);
+    }
+    c.push_str("f Q\n");
+    let bbox = Rect::from_points(&pts).unwrap_or(Rect::new(0.0, 0.0, 0.0, 0.0));
+    form(c, bbox, gs_resources(h.opacity, false))
+}
+
+pub fn underline(h: &Highlight) -> Appearance {
+    markup(h, UNDERLINE_POSITION)
+}
+
+pub fn strikeout(h: &Highlight) -> Appearance {
+    markup(h, STRIKEOUT_POSITION)
 }
 
 fn paint_op(stroke: bool, fill: bool) -> &'static str {
@@ -348,6 +401,23 @@ pub fn signature(s: &Signature, image_id: ObjectId) -> Appearance {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn markup_bands_follow_the_text_frame() {
+        let p = |x: f64, y: f64| Point { x, y };
+        // Text running up the page (shown at 90 degrees): "up" in the text is -x.
+        let q: Quad = [p(100.0, 0.0), p(100.0, 50.0), p(120.0, 0.0), p(120.0, 50.0)];
+        let u = markup_band(&q, UNDERLINE_POSITION);
+        // 20 pt high: 1.2 pt thick, centered 2 pt from the lower edge (x = 120).
+        assert!((u[0].x - 118.6).abs() < 1e-9 && (u[3].x - 117.4).abs() < 1e-9);
+        assert_eq!((u[0].y, u[1].y), (0.0, 50.0));
+        let s = markup_band(&q, STRIKEOUT_POSITION);
+        assert!((s[0].x - 110.6).abs() < 1e-9 && (s[3].x - 109.4).abs() < 1e-9);
+        // Small text keeps the minimum thickness.
+        let small: Quad = [p(0.0, 4.0), p(10.0, 4.0), p(0.0, 0.0), p(10.0, 0.0)];
+        let b = markup_band(&small, STRIKEOUT_POSITION);
+        assert!((b[3].y - b[0].y - MARKUP_MIN_THICKNESS).abs() < 1e-9);
+    }
 
     #[test]
     fn arrow_head_follows_spec_numbers() {

@@ -77,6 +77,18 @@ fn objects_for(i: usize, p: &humblepdf_core::model::Page) -> Vec<PageObject> {
             arrow: true,
             opacity: 0.8,
         }),
+        PageObject::Underline(Highlight {
+            id: format!("u{i}"),
+            quads: vec![quad],
+            color: [0.1, 0.5, 0.9],
+            opacity: 1.0,
+        }),
+        PageObject::StrikeOut(Highlight {
+            id: format!("k{i}"),
+            quads: vec![second],
+            color: [0.9, 0.2, 0.2],
+            opacity: 1.0,
+        }),
         PageObject::Text(Text {
             id: format!("t{i}"),
             origin: at(60.0, 520.0),

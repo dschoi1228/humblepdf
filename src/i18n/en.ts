@@ -117,6 +117,8 @@ export const en: Strings = {
     tools: {
       select: "Select",
       highlight: "Highlight",
+      underline: "Underline",
+      strikeout: "Strikeout",
       rect: "Rectangle",
       ellipse: "Ellipse",
       line: "Line",
@@ -134,6 +136,7 @@ export const en: Strings = {
     deleteObject: "Delete object",
     hint: "Click an object to select it. To add one, pick a tool on the left.",
     highlightTip: "drag over text to mark the text, elsewhere to mark an area",
+    markupTip: "drag over text to mark it; or select text and press the shortcut",
     colors: {
       black: "Black",
       red: "Red",
@@ -207,8 +210,9 @@ export const en: Strings = {
       selectAll: "Select all pages",
       rotate: "Rotate pages left or right",
       deletePages: "Delete the selected pages (when no object is selected)",
-      tools: "Select, text, highlight, rectangle, ellipse, line, arrow and signature tools",
+      tools: "Select, text, highlight, underline, strikeout, rectangle, ellipse, line, arrow and signature tools",
       highlightText: "Highlight the selected page text (when text is selected)",
+      markText: "Underline or strike out the selected page text (when text is selected)",
       find: "Find in page text",
       findNext: "Next match (Enter in the find field)",
       findPrevious: "Previous match (Shift+Enter in the find field)",

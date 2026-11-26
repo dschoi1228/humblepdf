@@ -256,7 +256,7 @@ pub fn with_id(o: &crate::model::PageObject, id: String) -> crate::model::PageOb
     use crate::model::PageObject as O;
     let mut o = o.clone();
     match &mut o {
-        O::Highlight(x) => x.id = id,
+        O::Highlight(x) | O::Underline(x) | O::StrikeOut(x) => x.id = id,
         O::Rect(x) | O::Ellipse(x) => x.id = id,
         O::Line(x) => x.id = id,
         O::Text(x) => x.id = id,

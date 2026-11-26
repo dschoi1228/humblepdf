@@ -50,6 +50,9 @@ function toolPropsFrom<T extends keyof ToolProps>(tool: T, raw: unknown): ToolPr
   switch (tool) {
     case "highlight":
       return (isRgb(raw.color) && opacity(raw.opacity) ? { color: raw.color, opacity: raw.opacity } : d) as ToolProps[T];
+    case "underline":
+    case "strikeout":
+      return (isRgb(raw.color) ? { color: raw.color, opacity: 1 } : d) as ToolProps[T];
     case "rect":
     case "ellipse": {
       const ok =

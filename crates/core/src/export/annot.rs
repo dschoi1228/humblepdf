@@ -78,8 +78,15 @@ pub fn annotation(
         OBJECT_KEY => text_string(&json),
     };
     match obj {
-        PageObject::Highlight(h) => {
-            d.set("Subtype", "Highlight");
+        PageObject::Highlight(h) | PageObject::Underline(h) | PageObject::StrikeOut(h) => {
+            d.set(
+                "Subtype",
+                match obj {
+                    PageObject::Underline(_) => "Underline",
+                    PageObject::StrikeOut(_) => "StrikeOut",
+                    _ => "Highlight",
+                },
+            );
             // Acrobat convention: UL, UR, LL, LR for each quad (SPEC 7.4).
             let qp: Vec<Object> = h
                 .quads

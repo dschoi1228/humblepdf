@@ -3,17 +3,24 @@ import type { PageObject } from "../bindings/PageObject";
 
 export type Rgb = [number, number, number];
 
-export type DrawTool = "highlight" | "rect" | "ellipse" | "line" | "arrow" | "text";
+export type DrawTool = "highlight" | "underline" | "strikeout" | "rect" | "ellipse" | "line" | "arrow" | "text";
 /** Places a signature from the library (M4); it has no properties of its own. */
 export type Tool = "select" | DrawTool | "signature";
 
-export const TOOLS: readonly Tool[] = ["select", "text", "highlight", "rect", "ellipse", "line", "arrow", "signature"];
-export const DRAW_TOOLS: readonly DrawTool[] = ["highlight", "rect", "ellipse", "line", "arrow", "text"];
+export const TOOLS: readonly Tool[] = ["select", "text", "highlight", "underline", "strikeout", "rect", "ellipse", "line", "arrow", "signature"];
+export const DRAW_TOOLS: readonly DrawTool[] = ["highlight", "underline", "strikeout", "rect", "ellipse", "line", "arrow", "text"];
+
+/** Tools that mark page text, one quad per line (SPEC 6.5). */
+export type TextMarkupTool = "highlight" | "underline" | "strikeout";
+export const TEXT_MARKUP_TOOLS: readonly TextMarkupTool[] = ["highlight", "underline", "strikeout"];
+export const isTextMarkupTool = (t: Tool): t is TextMarkupTool => (TEXT_MARKUP_TOOLS as readonly Tool[]).includes(t);
 
 /** Single-key shortcut of each tool, matched by `KeyboardEvent.code`. */
 export const TOOL_KEYS: Record<Tool, string> = {
   select: "KeyV",
   highlight: "KeyH",
+  underline: "KeyU",
+  strikeout: "KeyX",
   rect: "KeyR",
   ellipse: "KeyO",
   line: "KeyL",
@@ -23,7 +30,7 @@ export const TOOL_KEYS: Record<Tool, string> = {
 };
 
 /** Tools that stay active after an object is made (user decisions, D29, D31). */
-export const STICKY_TOOLS: ReadonlySet<Tool> = new Set<Tool>(["highlight", "signature"]);
+export const STICKY_TOOLS: ReadonlySet<Tool> = new Set<Tool>(["highlight", "underline", "strikeout", "signature"]);
 
 export type HighlightColor = "yellow" | "green" | "pink" | "sky";
 export const HIGHLIGHT_COLORS: Record<HighlightColor, Rgb> = {
@@ -66,6 +73,9 @@ export type PropsPatch = {
 
 export type ToolProps = {
   highlight: HighlightProps;
+  /** Opacity stays 1; only the color is chosen (D51). */
+  underline: HighlightProps;
+  strikeout: HighlightProps;
   rect: ShapeProps;
   ellipse: ShapeProps;
   line: LineProps;
@@ -75,6 +85,8 @@ export type ToolProps = {
 
 export const DEFAULT_PROPS: ToolProps = {
   highlight: { color: HIGHLIGHT_COLORS.yellow, opacity: 0.4 },
+  underline: { color: PALETTE.blue, opacity: 1 },
+  strikeout: { color: PALETTE.red, opacity: 1 },
   rect: { stroke: PALETTE.red, strokeWidth: 2, fill: null, opacity: 1 },
   ellipse: { stroke: PALETTE.red, strokeWidth: 2, fill: null, opacity: 1 },
   line: { stroke: PALETTE.red, strokeWidth: 2, opacity: 1 },
@@ -86,6 +98,8 @@ export const DEFAULT_PROPS: ToolProps = {
 export function toolOf(o: PageObject): DrawTool | null {
   switch (o.type) {
     case "highlight":
+    case "underline":
+    case "strikeout":
     case "rect":
     case "ellipse":
       return o.type;
@@ -102,6 +116,8 @@ export function toolOf(o: PageObject): DrawTool | null {
 export function propsOf(o: PageObject): PropsPatch {
   switch (o.type) {
     case "highlight":
+    case "underline":
+    case "strikeout":
       return { color: o.color, opacity: o.opacity };
     case "rect":
     case "ellipse":
@@ -122,6 +138,8 @@ export function propsOf(o: PageObject): PropsPatch {
 export function withProps(o: PageObject, patch: PropsPatch): PageObject {
   switch (o.type) {
     case "highlight":
+    case "underline":
+    case "strikeout":
       return { ...o, color: patch.color ?? o.color, opacity: patch.opacity ?? o.opacity };
     case "rect":
     case "ellipse": {

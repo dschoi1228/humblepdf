@@ -142,6 +142,8 @@ fn write_objects(
         for (oi, obj) in page.objects.iter().enumerate() {
             let ap = match obj {
                 PageObject::Highlight(h) => appearance::highlight(h),
+                PageObject::Underline(h) => appearance::underline(h),
+                PageObject::StrikeOut(h) => appearance::strikeout(h),
                 PageObject::Rect(s) => appearance::rect(s),
                 PageObject::Ellipse(s) => appearance::ellipse(s),
                 PageObject::Line(l) => appearance::line(l),

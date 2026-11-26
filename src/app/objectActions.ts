@@ -6,7 +6,7 @@ import { displayRotation, deltaToUser, toUser, viewportTransform } from "../coor
 import { useEditorStore } from "../editor/editorStore";
 import { highlightFromQuads, keepInside, moveObject } from "../editor/geometry";
 import { clearTextSelection, selectionQuads } from "../viewer/textLayer";
-import { STICKY_TOOLS, toolOf, withProps, type DrawTool, type PropsPatch, type ToolProps } from "../editor/tools";
+import { STICKY_TOOLS, toolOf, withProps, type DrawTool, type PropsPatch, type TextMarkupTool, type ToolProps } from "../editor/tools";
 import { useDocumentStore } from "../state/documentStore";
 import { addObject, deleteObject, findObject, updateObject } from "../state/objects";
 import { useViewStore } from "../state/viewStore";
@@ -109,17 +109,17 @@ export function pasteObject(): boolean {
 }
 
 /**
- * Highlights the selected page text (M13, D48): one highlight per page with one quad per
- * line, all in one Undo step, in the current highlight colour and opacity. The text
- * selection is cleared. With `selectResult` the first new highlight is selected. False
- * when no page text is selected.
+ * Highlights, underlines or strikes out the selected page text (M13 D48, M16 D51): one
+ * object per page with one quad per line, all in one Undo step, in the tool's current
+ * properties. The text selection is cleared. With `selectResult` the first new object is
+ * selected. False when no page text is selected.
  */
-export function highlightTextSelection(selectResult: boolean): boolean {
+export function highlightTextSelection(selectResult: boolean, type: TextMarkupTool = "highlight"): boolean {
   const groups = selectionQuads();
   clearTextSelection();
   const { doc } = useDocumentStore.getState();
   const scale = useViewStore.getState().scale;
-  const props = useEditorStore.getState().props.highlight;
+  const props = useEditorStore.getState().props[type];
   const made: { pageId: string; object: PageObject }[] = [];
   for (const g of groups) {
     const page = doc.pages[g.pageIndex];
@@ -128,7 +128,7 @@ export function highlightTextSelection(selectResult: boolean): boolean {
     const r = el.getBoundingClientRect();
     const t = viewportTransform(page.box, displayRotation(page.baseRotation, page.userRotation), scale);
     const quads = g.quads.map((q) => q.map((p) => toUser(t, { x: p.x - r.left, y: p.y - r.top })) as [Point, Point, Point, Point]);
-    const object = highlightFromQuads(crypto.randomUUID(), quads, props, page.box);
+    const object = highlightFromQuads(crypto.randomUUID(), quads, props, page.box, type);
     if (object) made.push({ pageId: page.id, object });
   }
   if (!made.length) return false;

@@ -32,7 +32,7 @@ import {
   signatureWidth,
   type Handle,
 } from "../editor/geometry";
-import type { DrawTool } from "../editor/tools";
+import { isTextMarkupTool, type DrawTool } from "../editor/tools";
 import { objectSvg, type OverlayAssets } from "../overlay/svg";
 import { TEXT_FONT_FAMILY } from "../editor/fonts";
 import { TEXT_ASCENT } from "../editor/textLayout";
@@ -162,8 +162,8 @@ export const ObjectLayer = memo(function ObjectLayer(props: { page: Page; transf
       // Not while a button is down: a text selection being dragged across an object must
       // not switch the layer under it.
       if (drag.current || e.buttons !== 0) return;
-      if (tool === "highlight") {
-        // A text cursor over page text: a drag there highlights the glyphs (M13).
+      if (isTextMarkupTool(tool)) {
+        // A text cursor over page text: a drag there marks the glyphs (M13, M16).
         const textLayer = layerRef.current?.parentElement?.querySelector<HTMLElement>(`.${TEXT_LAYER_CLASS}`);
         setOverText(!!textLayer && textAt(textLayer, e.clientX, e.clientY));
         return;
@@ -227,8 +227,9 @@ export const ObjectLayer = memo(function ObjectLayer(props: { page: Page; transf
       editor.setEditing({ pageId: page.id, objectId: null, origin, rotation: displayRotation(page.baseRotation, page.userRotation) });
       return;
     }
-    if (tool === "highlight") {
-      // On page text the highlight follows the selected glyphs (M13, D48); elsewhere it is a box.
+    if (isTextMarkupTool(tool)) {
+      // On page text the mark follows the selected glyphs (M13 D48, M16 D51). Elsewhere a
+      // highlight is a box; an underline or strikeout needs text and makes nothing.
       const el = layerRef.current!;
       const textLayer = el.parentElement?.querySelector<HTMLElement>(`.${TEXT_LAYER_CLASS}`);
       if (textLayer && textAt(textLayer, e.clientX, e.clientY)) {
@@ -244,9 +245,13 @@ export const ObjectLayer = memo(function ObjectLayer(props: { page: Page; transf
         editor.setDragging(true);
         const started = startTextDrag(e.nativeEvent, textLayer, () => {
           done();
-          highlightTextSelection(false);
+          highlightTextSelection(false, tool);
         });
         if (!started) done();
+        return;
+      }
+      if (tool !== "highlight") {
+        e.preventDefault();
         return;
       }
     }
@@ -376,13 +381,15 @@ export const ObjectLayer = memo(function ObjectLayer(props: { page: Page; transf
   const passThrough =
     (tool === "select" && !editing && !dragKind && !hover) || dragKind === "text" || (anyDragging && !dragKind);
   const cursor =
-    tool === "text" || (tool === "highlight" && overText)
+    tool === "text" || (isTextMarkupTool(tool) && overText)
       ? "text"
-      : tool !== "select"
-        ? "crosshair"
-        : hover || dragKind === "move"
-          ? "move"
-          : "default";
+      : tool === "underline" || tool === "strikeout"
+        ? "default" // they mark text only (D51)
+        : tool !== "select"
+          ? "crosshair"
+          : hover || dragKind === "move"
+            ? "move"
+            : "default";
 
   return (
     <div

@@ -30,4 +30,8 @@ fn frontend_constants_match_core() {
     assert_eq!(value("ELLIPSE_KAPPA"), ELLIPSE_KAPPA);
     assert_eq!(value("MIN_STROKE_WIDTH"), MIN_STROKE_WIDTH);
     assert_eq!(value("MAX_STROKE_WIDTH"), MAX_STROKE_WIDTH);
+    assert_eq!(value("MARKUP_THICKNESS_RATIO"), MARKUP_THICKNESS_RATIO);
+    assert_eq!(value("MARKUP_MIN_THICKNESS"), MARKUP_MIN_THICKNESS);
+    assert_eq!(value("UNDERLINE_POSITION"), UNDERLINE_POSITION);
+    assert_eq!(value("STRIKEOUT_POSITION"), STRIKEOUT_POSITION);
 }

@@ -118,6 +118,8 @@ export const ja: Strings = {
     tools: {
       select: "選択",
       highlight: "ハイライト",
+      underline: "下線",
+      strikeout: "取り消し線",
       rect: "四角形",
       ellipse: "楕円",
       line: "直線",
@@ -135,6 +137,7 @@ export const ja: Strings = {
     deleteObject: "オブジェクトを削除",
     hint: "オブジェクトをクリックして選択します。追加するには左のツールを選んでください。",
     highlightTip: "文字の上をドラッグすると文字に、空いた所では範囲に塗ります",
+    markupTip: "文字の上をドラッグすると、その文字に線を引きます。本文を選択してショートカットキーを押しても引けます",
     colors: {
       black: "黒",
       red: "赤",
@@ -208,8 +211,9 @@ export const ja: Strings = {
       selectAll: "すべてのページを選択",
       rotate: "ページを左・右に回転",
       deletePages: "選択したページを削除（オブジェクトを選択していないとき）",
-      tools: "選択、テキスト、ハイライト、四角形、楕円、直線、矢印、署名ツール",
+      tools: "選択、テキスト、ハイライト、下線、取り消し線、四角形、楕円、直線、矢印、署名ツール",
       highlightText: "選択した本文テキストをハイライト（テキストを選択しているとき）",
+      markText: "選択した本文テキストに下線・取り消し線（テキストを選択しているとき）",
       find: "本文を検索",
       findNext: "次の結果（検索欄では Enter）",
       findPrevious: "前の結果（検索欄では Shift+Enter）",

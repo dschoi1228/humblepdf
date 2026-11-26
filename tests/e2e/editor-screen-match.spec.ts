@@ -285,3 +285,62 @@ test("text under a signature's transparent background stays visible on screen an
   const diff = Math.max(...(["x0", "y0", "x1", "y1"] as const).map((k) => Math.abs(r.overlay![k] - r.exported![k])));
   expect(diff).toBeLessThanOrEqual(TOLERANCE_PX);
 });
+
+test("underlines and strikeouts match the saved PDF within 1px and reopen unchanged", async ({ page }) => {
+  // M16: the first line underlined, the other two struck out, on the upright page and on
+  // its /Rotate 90 copy.
+  await openAt100(page, ["text_select.pdf"]);
+  const shots: Buffer[] = [];
+  for (const index of [0, 1]) {
+    await showPage(page, index);
+    await page.waitForFunction(
+      (i) => document.querySelector(`[data-testid=page][data-page-index="${i}"] [data-testid=text-layer][data-ready='1'] span`) !== null,
+      index,
+    );
+    await page.keyboard.press("KeyU");
+    await drag(page, index, { x: 61, y: 768 }, { x: 520, y: 768 });
+    await page.keyboard.press("KeyX");
+    await drag(page, index, { x: 61, y: 718 }, { x: 520, y: 668 });
+    shots.push(await shoot(page, index, true));
+  }
+  const before = await page.evaluate(() => window.__viewer!.model());
+  for (const index of [0, 1]) {
+    const [u, s] = before.pages[index].objects;
+    expect(u.type === "underline" && u.quads.length).toBe(1);
+    expect(s.type === "strikeout" && s.quads.length).toBe(2);
+  }
+  await save(page, "/__out/m3/match/text_markup.pdf", "text_markup.pdf");
+  for (const index of [0, 1]) {
+    const r = await compare(page, {
+      sourceUrl: fixtureUrl("text_select.pdf"),
+      sourcePage: index + 1,
+      exportedUrl: "/__out/m3/match/text_markup.pdf",
+      exportedPage: index + 1,
+      overlayShot: shots[index],
+    });
+    writeFileSync(join(outDir, `text_markup_p${index + 1}_editor.png`), shots[index]);
+    writeFileSync(join(outDir, `text_markup_p${index + 1}_exported.png`), Buffer.from(r.images.exported.split(",")[1], "base64"));
+    const diff = Math.max(...(["x0", "y0", "x1", "y1"] as const).map((k) => Math.abs(r.overlay![k] - r.exported![k])));
+    expect(diff, `page ${index + 1}`).toBeLessThanOrEqual(TOLERANCE_PX);
+  }
+
+  // Opened again, they come back as the same objects (D37).
+  await page.goto("/?open=/__out/m3/match/text_markup.pdf");
+  await waitForRenders(page);
+  const after = await page.evaluate(() => window.__viewer!.model());
+  for (const index of [0, 1]) {
+    expect(after.pages[index].objects.map((o) => o.type)).toEqual(["underline", "strikeout"]);
+    after.pages[index].objects.forEach((a, k) => {
+      const b = before.pages[index].objects[k];
+      if (!("quads" in a) || !("quads" in b)) throw new Error(`page ${index + 1}: no quads`);
+      expect(a.color).toEqual(b.color);
+      expect(a.quads).toHaveLength(b.quads.length);
+      a.quads.forEach((q, i) =>
+        q.forEach((p, j) => {
+          expect(p.x).toBeCloseTo(b.quads[i][j].x, 2);
+          expect(p.y).toBeCloseTo(b.quads[i][j].y, 2);
+        }),
+      );
+    });
+  }
+});
