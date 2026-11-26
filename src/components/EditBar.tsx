@@ -18,7 +18,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 import type { PageObject } from "../bindings/PageObject";
 import { deleteSelectedObject, setProps } from "../app/objectActions";
-import { chooseTool } from "../app/toolActions";
+import { pickTool } from "../app/toolActions";
 import { useSignatureStore } from "../signatures/signatureStore";
 import { FONT_SIZES } from "../editor/textLayout";
 import { useEditorStore } from "../editor/editorStore";
@@ -283,7 +283,7 @@ export function EditBar() {
           label={`${t.editor.tools[tl]} (${TOOL_KEYS[tl].slice(3)})${tl === "highlight" ? `: ${t.editor.highlightTip}` : tl === "underline" || tl === "strikeout" ? `: ${t.editor.markupTip}` : ""}`}
           pressed={tool === tl}
           disabled={empty}
-          onClick={() => chooseTool(tl)}
+          onClick={() => pickTool(tl)}
           testId={`tool-${tl}`}
         >
           {TOOL_ICONS[tl]}

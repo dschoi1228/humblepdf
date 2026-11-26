@@ -136,7 +136,7 @@ export const en: Strings = {
     deleteObject: "Delete object",
     hint: "Click an object to select it. To add one, pick a tool on the left.",
     highlightTip: "drag over text to mark the text, elsewhere to mark an area",
-    markupTip: "drag over text to mark it; or select text and press the shortcut",
+    markupTip: "drag over text to mark it; or select text first, then press this button or the shortcut",
     colors: {
       black: "Black",
       red: "Red",

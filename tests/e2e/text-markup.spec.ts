@@ -271,3 +271,36 @@ test("text placed with a flipped CTM and text matrix (word-processor output) is 
     expectLineOn(ms[i], ms[i].quads[0] as Quad, baseline);
   }
 });
+
+test("the edit bar buttons mark the selected text like H, U and X", async ({ page }) => {
+  await open(page);
+  const pick = async (line: number) => {
+    await drag(page, 0, [LEFT + 1, BASELINES[line] + 8], [520, BASELINES[line] + 8]);
+    expect((await selection(page)).length, `line ${line + 1} selected`).toBeGreaterThan(0);
+  };
+  // One line per button; the button press keeps the selection and marks it.
+  await pick(0);
+  await page.getByTestId("tool-underline").click();
+  await pick(1);
+  await page.getByTestId("tool-strikeout").click();
+  await pick(2);
+  await page.getByTestId("tool-highlight").click();
+  const objects = (await model(page)).pages[0].objects;
+  expect(objects.map((o) => o.type)).toEqual(["underline", "strikeout", "highlight"]);
+  objects.forEach((o, i) => {
+    if (!("quads" in o)) throw new Error("no quads");
+    expect(bounds(o.quads[0]).y0).toBeLessThan(BASELINES[i]);
+    expect(bounds(o.quads[0]).y1).toBeGreaterThan(BASELINES[i]);
+  });
+  // The tool stays, the new object is selected and the text selection is gone.
+  const editor = await page.evaluate(() => window.__viewer!.editor());
+  expect(editor.tool).toBe("select");
+  expect(editor.selected?.objectId).toBe(objects[2].id);
+  expect(await selection(page)).toBe("");
+
+  // Without a text selection a button only picks its tool.
+  await page.keyboard.press("Escape");
+  await page.getByTestId("tool-underline").click();
+  expect(await tool(page)).toBe("underline");
+  expect((await model(page)).pages[0].objects).toHaveLength(3);
+});

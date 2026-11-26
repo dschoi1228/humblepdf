@@ -9,17 +9,15 @@ import {
   copySelectedObject,
   deleteSelectedObject,
   duplicateSelectedObject,
-  highlightTextSelection,
   nudgeSelectedObject,
   pasteObject,
 } from "./app/objectActions";
 import { useEditorStore } from "./editor/editorStore";
-import { isTextMarkupTool } from "./editor/tools";
 import { EditBar } from "./components/EditBar";
 import { SignatureDialog } from "./components/SignatureDialog";
 import { AboutDialog, HelpDialog } from "./components/InfoDialogs";
 import { useInfoDialogs } from "./app/dialogs";
-import { chooseTool } from "./app/toolActions";
+import { pickTool } from "./app/toolActions";
 import { startPreferenceSync } from "./app/preferencesSync";
 import { useSignatureStore } from "./signatures/signatureStore";
 import { loadTextFonts, TEXT_FONT_FAMILY } from "./editor/fonts";
@@ -93,8 +91,7 @@ function runShortcut(action: ShortcutAction): boolean {
     if (action.kind === "tool") {
       if (!doc.doc.pages.length) return false;
       // H, U or X with page text selected marks that text (M13 D48, M16 D51).
-      if (isTextMarkupTool(action.tool) && hasTextSelection() && highlightTextSelection(true, action.tool)) return true;
-      chooseTool(action.tool);
+      pickTool(action.tool);
       return true;
     }
     return nudgeSelectedObject(action.dx, action.dy);
