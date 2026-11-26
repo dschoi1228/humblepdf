@@ -248,3 +248,26 @@ test("writes out/m16_sample.pdf: underlines and strikeouts on pages shown at 0, 
   await expect(page.getByTestId("saving-dialog")).toHaveCount(0, { timeout: 30_000 });
   await expect.poll(() => page.evaluate(() => window.__viewer!.dirty())).toBe(false);
 });
+
+test("text placed with a flipped CTM and text matrix (word-processor output) is marked too", async ({ page }) => {
+  // text_tm.pdf: Korean at baseline 746 and Latin at 686, 24 pt, from x = 60, drawn through
+  // `cm` and `Tm` matrices that pdf.js hands over as typed arrays. Glyph positions came out
+  // as NaN there, so the lines were selected but nothing was made (user report, M16).
+  await open(page, ["text_tm.pdf"]);
+  const scales = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("[data-testid=text-layer] span:not(.markedContent)")].map((s) => s.style.getPropertyValue("--scale-x")),
+  );
+  expect(scales.length).toBeGreaterThan(0);
+  for (const v of scales) expect(Number.isFinite(Number(v)), `--scale-x ${v}`).toBe(true);
+
+  await page.keyboard.press("KeyU");
+  for (const [i, baseline] of [746, 686].entries()) {
+    await drag(page, 0, [LEFT + 1, baseline + 8], [520, baseline + 8]);
+    const ms = await marks(page, 0);
+    expect(ms, `line ${i + 1}`).toHaveLength(i + 1);
+    const b = bounds(ms[i].quads[0]);
+    expect(Math.abs(b.x0 - LEFT)).toBeLessThan(1.5);
+    expect(Math.abs(b.y1 - b.y0 - 24)).toBeLessThan(1.5);
+    expectLineOn(ms[i], ms[i].quads[0] as Quad, baseline);
+  }
+});

@@ -84,7 +84,9 @@ function fitSpanWidths(spans: readonly HTMLElement[], layouts: readonly ({ lengt
   spans.forEach((s, i) => {
     const l = layouts[i];
     if (!l || !widths[i]) return;
-    s.style.setProperty("--scale-x", String((l.length * scale) / widths[i]));
+    const scaleX = (l.length * scale) / widths[i];
+    // pdf.js's own value stays when the painted length is unusable.
+    if (Number.isFinite(scaleX) && scaleX > 0) s.style.setProperty("--scale-x", String(scaleX));
   });
 }
 

@@ -40,7 +40,7 @@ type Painted = { ch: string; x0: number; y0: number; x1: number; y1: number };
 
 const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
 /** m1 × m2 (apply m1 first, then m2), as PDF matrices. */
-const mul = (m1: readonly number[], m2: readonly number[]): Matrix => [
+const mul = (m1: ArrayLike<number>, m2: ArrayLike<number>): Matrix => [
   m1[0] * m2[0] + m1[1] * m2[2],
   m1[0] * m2[1] + m1[1] * m2[3],
   m1[2] * m2[0] + m1[3] * m2[2],
@@ -108,7 +108,7 @@ export function paintedChars(ops: OperatorList, OPS: TextOps, fontOf: (name: str
         break;
       case OPS.paintFormXObjectBegin:
         stack.push({ ...s });
-        if (Array.isArray(args[0])) s.ctm = mul(args[0] as number[], s.ctm);
+        if (isMatrix(args[0])) s.ctm = mul(args[0], s.ctm);
         break;
       case OPS.paintFormXObjectEnd:
         s = stack.pop() ?? s;
@@ -150,7 +150,8 @@ export function paintedChars(ops: OperatorList, OPS: TextOps, fontOf: (name: str
         moveText(Number(args[0]) || 0, Number(args[1]) || 0);
         break;
       case OPS.setTextMatrix: {
-        const m = (Array.isArray(args[0]) ? args[0] : args) as number[];
+        // pdf.js passes the matrix as a plain array or as a Float32Array.
+        const m = (isMatrix(args[0]) ? args[0] : args) as ArrayLike<number>;
         s.tm = [m[0], m[1], m[2], m[3], m[4], m[5]];
         s.x = s.lineX = s.y = s.lineY = 0;
         break;
@@ -204,6 +205,11 @@ export function paintedChars(ops: OperatorList, OPS: TextOps, fontOf: (name: str
   }
 }
 
+/** Six numbers, as a plain array or a typed array (pdf.js uses both). */
+function isMatrix(v: unknown): v is ArrayLike<number> {
+  return (Array.isArray(v) || (ArrayBuffer.isView(v) && !(v instanceof DataView))) && (v as ArrayLike<number>).length >= 6;
+}
+
 const SPACE = /\s/u;
 /** Painted characters skipped at most while looking for the next character of an item. */
 const RESYNC = 8;
@@ -249,7 +255,8 @@ export function itemFractions(
     const dx = end[0] - first[0];
     const dy = end[1] - first[1];
     const len2 = dx * dx + dy * dy;
-    if (len2 < 1e-9) return null;
+    // Not finite when a matrix could not be read: the browser's layout is used then.
+    if (!Number.isFinite(len2) || len2 < 1e-9) return null;
     const out = new Float64Array(str.length + 1);
     let last = 0;
     for (let j = 0; j < str.length; j++) {
@@ -259,6 +266,7 @@ export function itemFractions(
       out[j] = last;
     }
     out[str.length] = 1;
+    if (!out.every(Number.isFinite)) return null;
     return { fractions: out, length: Math.sqrt(len2) };
   });
 }

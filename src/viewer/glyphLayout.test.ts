@@ -52,6 +52,38 @@ describe("glyph layout", () => {
     ]);
   });
 
+  it("reads a text matrix or form matrix given as a Float32Array (as pdf.js passes them)", () => {
+    // Laid out like word-processor output: a scaled, flipped CTM and a flipped Tm.
+    const chars = paintedChars(
+      list(
+        [OPS.transform, [0.5, 0, 0, -0.5, 0, 800]],
+        [OPS.paintFormXObjectBegin, [new Float32Array([1, 0, 0, 1, 10, 0]), null]],
+        [OPS.beginText, []],
+        [OPS.setFont, ["F1", 40]],
+        [OPS.setTextMatrix, [new Float32Array([1, 0, 0, -1, 100, 200])]],
+        [OPS.showText, [[glyph("가", 1000), glyph("나", 1000)]]],
+        [OPS.paintFormXObjectEnd, []],
+      ),
+      OPS,
+      font,
+    );
+    expect(chars.map((c) => [c.ch, round(c.x0), round(c.x1), round(c.y0)])).toEqual([
+      ["가", 55, 75, 700],
+      ["나", 75, 95, 700],
+    ]);
+    const [f] = itemFractions(["가나"], chars);
+    expect(f && [...f.fractions]).toEqual([0, 0.5, 1]);
+    expect(f?.length).toBeCloseTo(40, 9);
+  });
+
+  it("gives up instead of returning positions that are not numbers", () => {
+    const broken = [
+      { ch: "가", x0: Number.NaN, y0: 0, x1: Number.NaN, y1: 0 },
+      { ch: "나", x0: Number.NaN, y0: 0, x1: Number.NaN, y1: 0 },
+    ];
+    expect(itemFractions(["가나"], broken)).toEqual([null]);
+  });
+
   it("follows Td, T*, the text matrix, the CTM, forms and save/restore", () => {
     const chars = paintedChars(
       list(

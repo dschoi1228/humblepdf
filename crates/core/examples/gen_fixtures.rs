@@ -434,6 +434,35 @@ fn text_select() -> Document {
     finish(doc, pages_id, kids)
 }
 
+/// Text placed like word-processor output (M16 report): the page is drawn in a scaled,
+/// flipped coordinate system (`cm`) and each line sets a flipped text matrix (`Tm`), which
+/// pdf.js hands over as a typed array. In user space the lines are 24 pt high at x = 60,
+/// baselines 746 and 686.
+fn text_tm() -> Document {
+    let mut doc = Document::with_version("1.7");
+    let pages_id = doc.new_object_id();
+    let mut ko = FontSubsetBuilder::bundled().expect("font");
+    let hex = |codes: &[u8]| codes.iter().map(|b| format!("{b:02X}")).collect::<String>();
+    let content = format!(
+        "q 0.12 0 0 -0.12 0 842 cm
+         BT /K1 200 Tf 1 0 0 -1 500 800 Tm <{}> Tj ET
+         BT /F1 200 Tf 1 0 0 -1 500 1300 Tm ({}) Tj ET
+         Q
+",
+        hex(&ko.encode(SELECT_TEXT[1]).codes),
+        SELECT_TEXT[0],
+    );
+    let ko_id = ko.write(&mut doc).expect("write font");
+    let helv = doc.add_object(helvetica());
+    let c = doc.add_object(Stream::new(Dictionary::new(), content.into_bytes()));
+    let page = doc.add_object(dictionary! {
+        "Type" => "Page", "Parent" => pages_id, "MediaBox" => rect(A4),
+        "Resources" => dictionary! { "Font" => dictionary! { "F1" => helv, "K1" => ko_id } },
+        "Contents" => c,
+    });
+    finish(doc, pages_id, vec![page])
+}
+
 /// ~50MB: four pages, each with an incompressible 2048x2048 RGB noise image.
 fn large() -> Document {
     let mut doc = Document::with_version("1.7");
@@ -661,6 +690,7 @@ fn main() {
     save(content_array(), &root.join("content_array.pdf"), true);
     save(korean_embedded(), &root.join("korean_embedded.pdf"), true);
     save(text_select(), &root.join("text_select.pdf"), true);
+    save(text_tm(), &root.join("text_tm.pdf"), true);
     save(
         korean_nonembedded(),
         &root.join("korean_nonembedded.pdf"),
