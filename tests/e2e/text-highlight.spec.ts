@@ -143,9 +143,10 @@ test("H highlights the selected text, across pages in one Undo step", async ({ p
   expect(hs).toHaveLength(1);
   expectLineQuad(hs[0].quads[0] as Quad, BASELINES[1]);
   expect(await selection(page)).toBe("");
+  // The tool is chosen, so the next drags go on highlighting (M16).
   const editor = await page.evaluate(() => window.__viewer!.editor());
-  expect(editor.tool).toBe("select");
-  expect(editor.selected?.objectId).toBe(hs[0].id);
+  expect(editor.tool).toBe("highlight");
+  expect(editor.selected).toBeNull();
   await page.keyboard.press("Control+z");
   expect(await highlights(page, 0)).toHaveLength(0);
 

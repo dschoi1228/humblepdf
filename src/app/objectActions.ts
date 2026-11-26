@@ -111,10 +111,9 @@ export function pasteObject(): boolean {
 /**
  * Highlights, underlines or strikes out the selected page text (M13 D48, M16 D51): one
  * object per page with one quad per line, all in one Undo step, in the tool's current
- * properties. The text selection is cleared. With `selectResult` the first new object is
- * selected. False when no page text is selected.
+ * properties. The text selection is cleared. False when no page text is selected.
  */
-export function highlightTextSelection(selectResult: boolean, type: TextMarkupTool = "highlight"): boolean {
+export function highlightTextSelection(type: TextMarkupTool = "highlight"): boolean {
   const groups = selectionQuads();
   clearTextSelection();
   const { doc } = useDocumentStore.getState();
@@ -133,7 +132,6 @@ export function highlightTextSelection(selectResult: boolean, type: TextMarkupTo
   }
   if (!made.length) return false;
   useDocumentStore.getState().apply((d) => made.reduce((acc, m) => addObject(acc, m.pageId, m.object), d));
-  if (selectResult) useEditorStore.getState().select({ pageId: made[0].pageId, objectId: made[0].object.id });
   return true;
 }
 

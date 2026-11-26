@@ -18,10 +18,10 @@ export function chooseTool(tool: Tool): void {
 
 /**
  * A tool button or key. With page text selected, the highlight, underline and strikeout
- * tools mark that text at once instead (M13 D48, M16 D51), the same from the edit bar and
- * from H, U and X.
+ * tools also mark that text at once (M13 D48, M16 D51), the same from the edit bar and from
+ * H, U and X. The tool is chosen either way, so the next drags go on marking.
  */
 export function pickTool(tool: Tool): void {
-  if (isTextMarkupTool(tool) && hasTextSelection() && highlightTextSelection(true, tool)) return;
+  if (isTextMarkupTool(tool) && hasTextSelection()) highlightTextSelection(tool);
   chooseTool(tool);
 }

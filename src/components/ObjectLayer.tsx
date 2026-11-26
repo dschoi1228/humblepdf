@@ -245,7 +245,7 @@ export const ObjectLayer = memo(function ObjectLayer(props: { page: Page; transf
         editor.setDragging(true);
         const started = startTextDrag(e.nativeEvent, textLayer, () => {
           done();
-          highlightTextSelection(false, tool);
+          highlightTextSelection(tool);
         });
         if (!started) done();
         return;

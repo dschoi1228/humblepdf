@@ -123,12 +123,17 @@ test("U and X mark the selected text, also across pages; without a selection the
   await page.keyboard.press("KeyX");
   let ms = await marks(page, 0);
   expect(ms.map((m) => m.type)).toEqual(["strikeout"]);
+  // The strikeout tool is now chosen and nothing is selected, as after a drag with it.
   const editor = await page.evaluate(() => window.__viewer!.editor());
-  expect(editor.tool).toBe("select");
-  expect(editor.selected?.objectId).toBe(ms[0].id);
+  expect(editor.tool).toBe("strikeout");
+  expect(editor.selected).toBeNull();
   expect(await selection(page)).toBe("");
 
-  // The new object is edited like any other: recolour and move.
+  // The new object is edited like any other: select it, recolour and move.
+  await page.keyboard.press("Escape");
+  const mid = await at(page, 0, 150, BASELINES[1] + 8);
+  await page.mouse.click(mid.x, mid.y);
+  expect((await page.evaluate(() => window.__viewer!.editor())).selected?.objectId).toBe(ms[0].id);
   await page.getByTestId("color-black").click();
   await page.keyboard.press("ArrowRight");
   ms = await marks(page, 0);
@@ -278,13 +283,16 @@ test("the edit bar buttons mark the selected text like H, U and X", async ({ pag
     await drag(page, 0, [LEFT + 1, BASELINES[line] + 8], [520, BASELINES[line] + 8]);
     expect((await selection(page)).length, `line ${line + 1} selected`).toBeGreaterThan(0);
   };
-  // One line per button; the button press keeps the selection and marks it.
-  await pick(0);
-  await page.getByTestId("tool-underline").click();
-  await pick(1);
-  await page.getByTestId("tool-strikeout").click();
-  await pick(2);
-  await page.getByTestId("tool-highlight").click();
+  // One line per button; the button press keeps the selection and marks it, and its tool
+  // stays chosen (Esc goes back to the select tool for the next selection).
+  for (const [line, name] of (["underline", "strikeout", "highlight"] as const).entries()) {
+    await pick(line);
+    await page.getByTestId(`tool-${name}`).click();
+    await expect(page.getByTestId(`tool-${name}`)).toHaveAttribute("aria-pressed", "true");
+    expect(await tool(page)).toBe(name);
+    expect(await selection(page)).toBe("");
+    if (line < 2) await page.keyboard.press("Escape");
+  }
   const objects = (await model(page)).pages[0].objects;
   expect(objects.map((o) => o.type)).toEqual(["underline", "strikeout", "highlight"]);
   objects.forEach((o, i) => {
@@ -292,15 +300,12 @@ test("the edit bar buttons mark the selected text like H, U and X", async ({ pag
     expect(bounds(o.quads[0]).y0).toBeLessThan(BASELINES[i]);
     expect(bounds(o.quads[0]).y1).toBeGreaterThan(BASELINES[i]);
   });
-  // The tool stays, the new object is selected and the text selection is gone.
-  const editor = await page.evaluate(() => window.__viewer!.editor());
-  expect(editor.tool).toBe("select");
-  expect(editor.selected?.objectId).toBe(objects[2].id);
-  expect(await selection(page)).toBe("");
+  // The chosen tool goes on marking with a drag.
+  await drag(page, 0, [LEFT + 1, BASELINES[0] + 8], [200, BASELINES[0] + 8]);
+  expect((await model(page)).pages[0].objects.map((o) => o.type)).toEqual(["underline", "strikeout", "highlight", "highlight"]);
 
   // Without a text selection a button only picks its tool.
-  await page.keyboard.press("Escape");
   await page.getByTestId("tool-underline").click();
   expect(await tool(page)).toBe("underline");
-  expect((await model(page)).pages[0].objects).toHaveLength(3);
+  expect((await model(page)).pages[0].objects).toHaveLength(4);
 });
