@@ -31,7 +31,8 @@ lets only you make that choice. While HumblePDF is running, double-clicking anot
 its window to the front: an empty window opens the file, otherwise HumblePDF asks whether to
 add it to the current document or open it in a new window.
 
-HumblePDF never connects to the internet. It keeps only small settings files in your user
+HumblePDF never connects to the internet. A web link in a PDF is handed to your browser
+only after you confirm its address. It keeps only small settings files in your user
 profile:
 
 - `%APPDATA%\io.github.dschoi1228.humblepdf\signatures\` — your signature images
@@ -56,6 +57,8 @@ Delete those folders to remove everything the app has stored.
   text, line by line, or select text and press **H**
 - Underline (**U**) or strike out (**X**) page text the same way, saved as standard Underline
   and StrikeOut annotations
+- Follow the links of a PDF: table-of-contents and page links jump to their place; web and
+  mail links open in your browser or mail program after you confirm the address
 - Text in Korean, English and Japanese, saved as FreeText annotations with embedded font
   subsets
 - A signature library (PNG/JPG) and signature placement; signatures are baked into the page.

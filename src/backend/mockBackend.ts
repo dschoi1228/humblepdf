@@ -7,6 +7,7 @@
 // - Saving posts the model to the dev-server route /__export, which runs the CLI (D26).
 //   The save "dialog" is window.prompt; outputs go under /__out/.
 import type { ExportSummary } from "../bindings/ExportSummary";
+import { allowedUrl } from "../viewer/links";
 import type { PageInfo } from "../bindings/PageInfo";
 import type { Rotation } from "../bindings/Rotation";
 import type { SourceInfo } from "../bindings/SourceInfo";
@@ -242,6 +243,12 @@ export const mockBackend: Backend = {
     };
   },
 
+  async openLink(url) {
+    // Browser mode: recorded only (E2E); nothing is opened.
+    if (!allowedUrl(url)) throw { code: "link_not_allowed", message: "link not allowed" };
+    (window.__openedLinks ??= []).push(url);
+  },
+
   async openWindow(paths) {
     (window.__openedWindows ??= []).push(paths);
     if (!navigator.webdriver) window.open(`/?open=${paths.join(",")}`, "_blank");
@@ -269,5 +276,7 @@ declare global {
     __openFiles?: (paths: string[]) => void;
     /** Browser mode: the file lists passed to openWindow. */
     __openedWindows?: string[][];
+    /** Browser mode: the addresses passed to openLink (M17). */
+    __openedLinks?: string[];
   }
 }

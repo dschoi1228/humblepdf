@@ -5,6 +5,7 @@ import { backend } from "../backend";
 import type { TextItem } from "../search/match";
 import type { SourceMeta } from "../state/model";
 import { openPdf } from "./pdfjs";
+import { pageLinks, type LinkAnnotation, type PageLink } from "./links";
 
 export type LoadedSource = { kind: "pdf"; doc: PDFDocumentProxy } | { kind: "image"; bitmap: ImageBitmap };
 
@@ -53,10 +54,31 @@ export function loadPageText(meta: SourceMeta, pageIndex: number): Promise<TextI
   return p;
 }
 
+/** Links of PDF pages (M17), by source id and page index; cleared with the sources. */
+const links = new Map<string, Promise<PageLink[]>>();
+
+/** The links of page `pageIndex` (0-based) of a PDF source; empty for images. */
+export function loadPageLinks(meta: SourceMeta, pageIndex: number): Promise<PageLink[]> {
+  const key = `${meta.id}#${pageIndex}`;
+  let p = links.get(key);
+  if (!p) {
+    p = (async () => {
+      const src = await loadSource(meta);
+      if (src.kind !== "pdf") return [];
+      const page = await src.doc.getPage(pageIndex + 1);
+      return pageLinks((await page.getAnnotations({ intent: "display" })) as LinkAnnotation[]);
+    })();
+    p.catch(() => links.delete(key));
+    links.set(key, p);
+  }
+  return p;
+}
+
 export async function clearSources(): Promise<void> {
   const all = [...cache.values()];
   cache.clear();
   texts.clear();
+  links.clear();
   for (const p of all) {
     try {
       const s = await p;

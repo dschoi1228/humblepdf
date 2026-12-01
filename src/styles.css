@@ -164,6 +164,11 @@
 .textLayer .markedContent {
   display: contents;
 }
+/* Over a link of the PDF with the select tool (M17). */
+.textLayer[data-over-link],
+.textLayer[data-over-link] :is(span, br) {
+  cursor: pointer;
+}
 .textLayer span[role="img"] {
   user-select: none;
   cursor: default;

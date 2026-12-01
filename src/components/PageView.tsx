@@ -6,7 +6,7 @@ import { useDocumentStore } from "../state/documentStore";
 import type { SourceMeta } from "../state/model";
 import { useViewStore } from "../state/viewStore";
 import { useStrings } from "../i18n";
-import { displayRotation, viewportTransform } from "../coords";
+import { displayRotation, toScreen, toUser, viewportTransform } from "../coords";
 import { ObjectLayer } from "./ObjectLayer";
 import { SearchLayer } from "./SearchLayer";
 import {
@@ -24,8 +24,15 @@ import { renderLook, renderPageCanvas } from "../viewer/pageRenderer";
 import { PRIORITY, scheduler } from "../viewer/renderScheduler";
 import { markMainRendered } from "../viewer/testHooks";
 import { getPageBitmap, putPageBitmap } from "../viewer/pageBitmapCache";
-import { installTextSelection, renderTextLayer, setTextLayerScale, TEXT_LAYER_CLASS } from "../viewer/textLayer";
-import { loadSource } from "../viewer/sourceCache";
+import { hasTextSelection, installTextSelection, renderTextLayer, setTextLayerScale, TEXT_LAYER_CLASS } from "../viewer/textLayer";
+import { loadPageLinks, loadSource } from "../viewer/sourceCache";
+import { linkAt, type PageLink } from "../viewer/links";
+import { followLink, linkTitle } from "../app/linkActions";
+import { useEditorStore } from "../editor/editorStore";
+
+/** Farthest a press may move (px) and still follow a link; farther, it selects text. */
+const LINK_CLICK_SLOP_PX = 4;
+const NO_LINKS: PageLink[] = [];
 
 /** Pages mounted above and below the visible range. */
 const OVERSCAN = 2;
@@ -159,13 +166,71 @@ const PageSlot = memo(function PageSlot(props: {
   }, [sourcePage, meta, rotation, painted]);
   useEffect(() => () => markMainRendered(page.id, false), [page.id]);
 
+  // Links of the PDF (M17, D52). Hit-tested in user space under the text layer's events, so
+  // a drag that starts on a link still selects text; only a click follows it.
+  const [loadedLinks, setLoadedLinks] = useState<{ of: string; links: PageLink[] } | null>(null);
+  const links = loadedLinks?.of === sourcePage ? loadedLinks.links : NO_LINKS;
+  useEffect(() => {
+    if (meta.info.kind !== "pdf") return;
+    let live = true;
+    loadPageLinks(meta, pageRef.current.pageIndex)
+      .then((l) => live && setLoadedLinks({ of: sourcePage, links: l }))
+      .catch(() => {
+        // No links: the page still works.
+      });
+    return () => {
+      live = false;
+    };
+  }, [sourcePage, meta]);
+  const slotRef = useRef<HTMLDivElement>(null);
+  const linkPress = useRef<{ x: number; y: number; link: PageLink } | null>(null);
+  /** The link under a pointer event on the page text with the select tool, if any. */
+  const linkUnder = (e: { clientX: number; clientY: number; target: EventTarget | null }): PageLink | null => {
+    if (!links.length || useEditorStore.getState().tool !== "select") return null;
+    // Objects and their handles come first: the event is theirs when it is not on the text layer.
+    if (!(e.target as Element | null)?.closest?.(`.${TEXT_LAYER_CLASS}`)) return null;
+    const r = slotRef.current?.getBoundingClientRect();
+    if (!r) return null;
+    return linkAt(links, toUser(transform, { x: e.clientX - r.left, y: e.clientY - r.top }));
+  };
+  const onLinkHover = (e: React.PointerEvent) => {
+    const layer = textRef.current;
+    if (!layer || e.buttons !== 0) return;
+    const link = linkUnder(e);
+    if (link) {
+      layer.dataset.overLink = "1";
+      layer.title = linkTitle(link);
+    } else if (layer.dataset.overLink) {
+      delete layer.dataset.overLink;
+      layer.removeAttribute("title");
+    }
+  };
+  const onLinkDown = (e: React.MouseEvent) => {
+    const link = e.button === 0 && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey ? linkUnder(e) : null;
+    linkPress.current = link ? { x: e.clientX, y: e.clientY, link } : null;
+  };
+  const onLinkClick = (e: React.MouseEvent) => {
+    const press = linkPress.current;
+    linkPress.current = null;
+    if (!press || e.detail !== 1) return;
+    if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > LINK_CLICK_SLOP_PX) return;
+    // A drag that selected text is not a click on the link.
+    if (hasTextSelection() || linkUnder(e) !== press.link) return;
+    void followLink(press.link, props.index);
+  };
+
 
   return (
     <div
+      ref={slotRef}
       className="absolute bg-white shadow-[0_1px_4px_rgb(0_0_0/0.25)]"
       style={{ top: props.top, left: props.left, width: props.width, height: props.height }}
       data-page-index={props.index}
+      data-links={links.length}
       data-testid="page"
+      onPointerMove={onLinkHover}
+      onMouseDown={onLinkDown}
+      onClick={onLinkClick}
     >
       <canvas ref={canvasRef} className="block size-full" />
       {meta.info.kind === "pdf" && <SearchLayer pageId={page.id} textRef={textRef} textVersion={textVersion} scale={scale} />}
@@ -260,7 +325,17 @@ export function PageView() {
     const el = scrollRef.current;
     if (!goTo || !el || !layout.tops.length) return;
     const i = Math.min(Math.max(goTo.page, 0), layout.tops.length - 1);
-    el.scrollTop = layout.tops[i] - VIEW_PADDING / 2;
+    const page = doc.pages[i];
+    if (goTo.at && page) {
+      // A link destination (M17): that point at the top of the view, and in view across.
+      const t = viewportTransform(page.box, displayRotation(page.baseRotation, page.userRotation), scale);
+      const s = toScreen(t, goTo.at);
+      const left = (contentWidth - layout.widths[i]) / 2;
+      el.scrollTop = layout.tops[i] + s.y - VIEW_PADDING / 2;
+      if (left + s.x < el.scrollLeft || left + s.x > el.scrollLeft + el.clientWidth) el.scrollLeft = left + s.x - VIEW_PADDING / 2;
+    } else {
+      el.scrollTop = layout.tops[i] - VIEW_PADDING / 2;
+    }
     syncViewport();
     // Only on a new request.
     // eslint-disable-next-line react-hooks/exhaustive-deps

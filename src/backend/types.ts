@@ -87,6 +87,11 @@ export interface Backend {
   onOpenFiles(cb: (files: PickedFile[]) => void): Promise<() => void>;
   /** Opens the files in a new window of the app (D46). */
   openWindow(paths: string[]): Promise<void>;
+  /**
+   * Hands a confirmed http, https or mailto address to the system's default program (M17,
+   * D52). Rejects with `link_not_allowed` for any other address.
+   */
+  openLink(url: string): Promise<void>;
   /** Shows the window, which starts hidden so it appears with its first screen drawn (D42). */
   showWindow(): Promise<void>;
   /** M0 measurement hook (see src-tauri `bench_config`). */

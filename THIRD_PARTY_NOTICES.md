@@ -222,6 +222,7 @@ HumblePDF (the app and its installer) includes the following third-party compone
 | num-conv | Rust crate | 0.2.2 | MIT OR Apache-2.0 |
 | num-traits | Rust crate | 0.2.19 | MIT OR Apache-2.0 |
 | once_cell | Rust crate | 1.21.4 | MIT OR Apache-2.0 |
+| open | Rust crate | 5.4.5 | MIT |
 | option-ext | Rust crate | 0.2.0 | MPL-2.0 |
 | parking_lot | Rust crate | 0.12.5 | MIT OR Apache-2.0 |
 | parking_lot_core | Rust crate | 0.9.12 | MIT OR Apache-2.0 |
@@ -294,6 +295,7 @@ HumblePDF (the app and its installer) includes the following third-party compone
 | tauri-macros | Rust crate | 2.7.4 | Apache-2.0 OR MIT |
 | tauri-plugin-dialog | Rust crate | 2.8.4 | Apache-2.0 OR MIT |
 | tauri-plugin-fs | Rust crate | 2.7.1 | Apache-2.0 OR MIT |
+| tauri-plugin-opener | Rust crate | 2.7.3 | Apache-2.0 OR MIT |
 | tauri-plugin-single-instance | Rust crate | 2.5.5 | Apache-2.0 OR MIT |
 | tauri-plugin-window-state | Rust crate | 2.5.0 | Apache-2.0 OR MIT |
 | tauri-runtime | Rust crate | 2.12.2 | Apache-2.0 OR MIT |
@@ -841,7 +843,7 @@ SOFTWARE.
 
 ### Text 7
 
-Used by: @tauri-apps/api 2.12.4, pdfjs-dist 6.5.438, fdeflate 0.3.7, image 0.25.10, miniz_oxide 0.8.9, miniz_oxide 0.9.1, num-conv 0.2.2, pin-project-lite 0.2.17, raw-window-handle 0.6.2, simdutf8 0.1.5, tauri 2.12.5, tauri-codegen 2.7.4, tauri-macros 2.7.4, tauri-plugin-dialog 2.8.4, tauri-plugin-fs 2.7.1, tauri-plugin-single-instance 2.5.5, tauri-plugin-window-state 2.5.0, tauri-runtime 2.12.2, tauri-runtime-wry 2.12.3, tauri-utils 2.10.2, time 0.3.55, time-core 0.1.9, time-macros 0.2.32
+Used by: @tauri-apps/api 2.12.4, pdfjs-dist 6.5.438, fdeflate 0.3.7, image 0.25.10, miniz_oxide 0.8.9, miniz_oxide 0.9.1, num-conv 0.2.2, pin-project-lite 0.2.17, raw-window-handle 0.6.2, simdutf8 0.1.5, tauri 2.12.5, tauri-codegen 2.7.4, tauri-macros 2.7.4, tauri-plugin-dialog 2.8.4, tauri-plugin-fs 2.7.1, tauri-plugin-opener 2.7.3, tauri-plugin-single-instance 2.5.5, tauri-plugin-window-state 2.5.0, tauri-runtime 2.12.2, tauri-runtime-wry 2.12.3, tauri-utils 2.10.2, time 0.3.55, time-core 0.1.9, time-macros 0.2.32
 
 ```text
 Apache License
@@ -1024,7 +1026,7 @@ Apache License
 
 ### Text 8
 
-Used by: @tauri-apps/api 2.12.4, tauri 2.12.5, tauri-codegen 2.7.4, tauri-macros 2.7.4, tauri-plugin-dialog 2.8.4, tauri-plugin-fs 2.7.1, tauri-plugin-window-state 2.5.0, tauri-runtime 2.12.2, tauri-runtime-wry 2.12.3, tauri-utils 2.10.2
+Used by: @tauri-apps/api 2.12.4, tauri 2.12.5, tauri-codegen 2.7.4, tauri-macros 2.7.4, tauri-plugin-dialog 2.8.4, tauri-plugin-fs 2.7.1, tauri-plugin-opener 2.7.3, tauri-plugin-window-state 2.5.0, tauri-runtime 2.12.2, tauri-runtime-wry 2.12.3, tauri-utils 2.10.2
 
 ```text
 MIT License
@@ -1079,7 +1081,7 @@ Creator: Person: Daniel Thompson-Yvetot
 
 ### Text 10
 
-Used by: @tauri-apps/plugin-dialog 2.8.4, tauri-plugin-dialog 2.8.4, tauri-plugin-fs 2.7.1, tauri-plugin-single-instance 2.5.5, tauri-plugin-window-state 2.5.0
+Used by: @tauri-apps/plugin-dialog 2.8.4, tauri-plugin-dialog 2.8.4, tauri-plugin-fs 2.7.1, tauri-plugin-opener 2.7.3, tauri-plugin-single-instance 2.5.5, tauri-plugin-window-state 2.5.0
 
 ```text
 SPDXVersion: SPDX-2.1
@@ -8804,6 +8806,38 @@ SOFTWARE.
 
 ### Text 128
 
+Used by: open 5.4.5
+
+```text
+The MIT License (MIT)
+=====================
+
+Copyright © `2015` `Sebastian Thiel`
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the “Software”), to deal in the Software without
+restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+```
+
+### Text 129
+
 Used by: option-ext 0.2.0
 
 ```text
@@ -9182,7 +9216,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 ```
 
-### Text 129
+### Text 130
 
 Used by: phf 0.13.1, phf_generator 0.13.1, phf_macros 0.13.1, phf_shared 0.13.1
 
@@ -9209,7 +9243,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### Text 130
+### Text 131
 
 Used by: plist 1.10.3
 
@@ -9235,7 +9269,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 131
+### Text 132
 
 Used by: png 0.18.1
 
@@ -9267,7 +9301,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### Text 132
+### Text 133
 
 Used by: powerfmt 0.2.1
 
@@ -9475,7 +9509,7 @@ Apache License
    limitations under the License.
 ```
 
-### Text 133
+### Text 134
 
 Used by: powerfmt 0.2.1
 
@@ -9501,7 +9535,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 134
+### Text 135
 
 Used by: precomputed-hash 0.1.1
 
@@ -9529,7 +9563,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 135
+### Text 136
 
 Used by: quick-xml 0.42.0
 
@@ -9559,7 +9593,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### Text 136
+### Text 137
 
 Used by: rand 0.10.3
 
@@ -9578,7 +9612,7 @@ The Rand project includes code from the Rust project
 published under these same licenses.
 ```
 
-### Text 137
+### Text 138
 
 Used by: rand 0.10.3
 
@@ -9761,7 +9795,7 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
 END OF TERMS AND CONDITIONS
 ```
 
-### Text 138
+### Text 139
 
 Used by: rand 0.10.3
 
@@ -9794,7 +9828,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### Text 139
+### Text 140
 
 Used by: rand_core 0.10.1
 
@@ -9810,7 +9844,7 @@ licensed under the Apache License, Version 2.0 <LICENSE-APACHE> or
 <LICENSE-MIT> or <http://opensource.org/licenses/MIT>, at your option.
 ```
 
-### Text 140
+### Text 141
 
 Used by: rand_core 0.10.1
 
@@ -10004,7 +10038,7 @@ APPENDIX: How to apply the Apache License to your work.
    identification within third-party archives.
 ```
 
-### Text 141
+### Text 142
 
 Used by: rand_core 0.10.1
 
@@ -10036,7 +10070,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### Text 142
+### Text 143
 
 Used by: rangemap 1.8.0
 
@@ -10233,7 +10267,7 @@ Apache License
    limitations under the License.
 ```
 
-### Text 143
+### Text 144
 
 Used by: rangemap 1.8.0
 
@@ -10247,7 +10281,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### Text 144
+### Text 145
 
 Used by: raw-window-handle 0.6.2
 
@@ -10275,7 +10309,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 145
+### Text 146
 
 Used by: raw-window-handle 0.6.2
 
@@ -10293,7 +10327,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 3. This notice may not be removed or altered from any source distribution.
 ```
 
-### Text 146
+### Text 147
 
 Used by: rfd 0.17.2
 
@@ -10321,7 +10355,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 147
+### Text 148
 
 Used by: same-file 1.0.6, winapi-util 0.1.11
 
@@ -10349,7 +10383,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### Text 148
+### Text 149
 
 Used by: schemars 0.8.22, schemars 0.9.0, schemars 1.2.3, schemars_derive 0.8.22
 
@@ -10377,7 +10411,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 149
+### Text 150
 
 Used by: scopeguard 1.2.0
 
@@ -10409,7 +10443,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### Text 150
+### Text 151
 
 Used by: serde_spanned 1.1.3, toml 1.2.1+spec-1.1.0, toml_datetime 1.1.3+spec-1.1.0, toml_parser 1.1.5+spec-1.1.0, toml_writer 1.2.0+spec-1.1.0
 
@@ -10617,7 +10651,7 @@ Apache License
    limitations under the License.
 ```
 
-### Text 151
+### Text 152
 
 Used by: serde_spanned 1.1.3, toml 1.2.1+spec-1.1.0, toml_datetime 1.1.3+spec-1.1.0, toml_parser 1.1.5+spec-1.1.0, toml_writer 1.2.0+spec-1.1.0
 
@@ -10643,7 +10677,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 152
+### Text 153
 
 Used by: serde_with 3.24.0, serde_with_macros 3.24.0
 
@@ -10675,7 +10709,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### Text 153
+### Text 154
 
 Used by: serialize-to-javascript 0.1.2, serialize-to-javascript-impl 0.1.2
 
@@ -10703,7 +10737,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 154
+### Text 155
 
 Used by: sha2 0.10.9
 
@@ -10737,7 +10771,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### Text 155
+### Text 156
 
 Used by: simd-adler32 0.3.10
 
@@ -10765,7 +10799,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 156
+### Text 157
 
 Used by: siphasher 1.0.4
 
@@ -10779,7 +10813,7 @@ http://www.apache.org/licenses/LICENSE-2.0> or the MIT license
 option.
 ```
 
-### Text 157
+### Text 158
 
 Used by: siphasher 1.0.4
 
@@ -10803,7 +10837,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 158
+### Text 159
 
 Used by: smallvec 1.16.5
 
@@ -10835,7 +10869,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### Text 159
+### Text 160
 
 Used by: softbuffer 0.4.8
 
@@ -11043,7 +11077,7 @@ Apache License
    limitations under the License.
 ```
 
-### Text 160
+### Text 161
 
 Used by: softbuffer 0.4.8
 
@@ -11069,7 +11103,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 161
+### Text 162
 
 Used by: stable_deref_trait 1.2.1
 
@@ -11101,7 +11135,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### Text 162
+### Text 163
 
 Used by: string_cache 0.9.0
 
@@ -11133,7 +11167,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### Text 163
+### Text 164
 
 Used by: stringprep 0.1.5
 
@@ -11159,7 +11193,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 164
+### Text 165
 
 Used by: strsim 0.11.1
 
@@ -11189,7 +11223,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 165
+### Text 166
 
 Used by: subsetter 0.2.6
 
@@ -11728,7 +11762,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 166
+### Text 167
 
 Used by: synstructure 0.14.0
 
@@ -11742,7 +11776,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### Text 167
+### Text 168
 
 Used by: tao 0.37.2
 
@@ -11767,7 +11801,7 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/tao.git
 Creator: Person: Daniel Thompson-Yvetot
 ```
 
-### Text 168
+### Text 169
 
 Used by: tauri-plugin-single-instance 2.5.5
 
@@ -11795,7 +11829,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 169
+### Text 170
 
 Used by: tendril 0.5.1
 
@@ -11827,7 +11861,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### Text 170
+### Text 171
 
 Used by: time 0.3.55, time-core 0.1.9, time-macros 0.2.32
 
@@ -11853,7 +11887,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 171
+### Text 172
 
 Used by: tokio 1.54.1
 
@@ -11881,7 +11915,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 172
+### Text 173
 
 Used by: tracing 0.1.44, tracing-attributes 0.1.31, tracing-core 0.1.36
 
@@ -11913,7 +11947,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### Text 173
+### Text 174
 
 Used by: tray-icon 0.25.1
 
@@ -11939,7 +11973,7 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/tray-icon.git
 Creator: Person: Daniel Thompson-Yvetot
 ```
 
-### Text 174
+### Text 175
 
 Used by: ttf-parser 0.25.1
 
@@ -11965,7 +11999,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### Text 175
+### Text 176
 
 Used by: typenum 1.20.1
 
@@ -11973,7 +12007,7 @@ Used by: typenum 1.20.1
 MIT OR Apache-2.0
 ```
 
-### Text 176
+### Text 177
 
 Used by: typenum 1.20.1
 
@@ -12181,7 +12215,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ```
 
-### Text 177
+### Text 178
 
 Used by: typenum 1.20.1
 
@@ -12209,7 +12243,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 178
+### Text 179
 
 Used by: unicode-bidi 0.3.18
 
@@ -12224,7 +12258,7 @@ carrying such notice may not be copied, modified, or distributed except
 according to those terms.
 ```
 
-### Text 179
+### Text 180
 
 Used by: unicode-ident 1.0.27, unicode-normalization 0.1.26
 
@@ -12270,7 +12304,7 @@ dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 ```
 
-### Text 180
+### Text 181
 
 Used by: unicode-normalization 0.1.26, unicode-properties 0.1.5, unicode-segmentation 1.13.3
 
@@ -12284,7 +12318,7 @@ notice may not be copied, modified, or distributed except
 according to those terms.
 ```
 
-### Text 181
+### Text 182
 
 Used by: unicode-properties 0.1.5
 
@@ -12330,7 +12364,7 @@ dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 ```
 
-### Text 182
+### Text 183
 
 Used by: urlpattern 0.6.0
 
@@ -12358,7 +12392,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 183
+### Text 184
 
 Used by: utf_types 1.0.0
 
@@ -12385,7 +12419,7 @@ Test code is dedicated to the Public Domain when so designated (see
 the individual files for PD/CC0-dedicated sections).
 ```
 
-### Text 184
+### Text 185
 
 Used by: utf8_iter 1.1.0
 
@@ -12434,7 +12468,7 @@ licensed under the Apache License, Version 2.0 <LICENSE-APACHE> or
 <LICENSE-MIT> or <http://opensource.org/licenses/MIT>, at your option.
 ```
 
-### Text 185
+### Text 186
 
 Used by: uuid 1.29.2
 
@@ -12467,7 +12501,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### Text 186
+### Text 187
 
 Used by: web-time 1.1.0
 
@@ -12675,7 +12709,7 @@ Apache License
    limitations under the License.
 ```
 
-### Text 187
+### Text 188
 
 Used by: web-time 1.1.0
 
@@ -12703,7 +12737,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 188
+### Text 189
 
 Used by: weezl 0.2.1
 
@@ -12731,7 +12765,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 189
+### Text 190
 
 Used by: window-vibrancy 0.8.1
 
@@ -12759,7 +12793,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 190
+### Text 191
 
 Used by: window-vibrancy 0.8.1
 
@@ -12785,7 +12819,7 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/window-vibrancy.git
 Creator: Person: Daniel Thompson-Yvetot
 ```
 
-### Text 191
+### Text 192
 
 Used by: windows 0.62.2, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.2.1, windows-numerics 0.3.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.61.2, windows-threading 0.2.1, windows-version 0.1.7
 
@@ -12993,7 +13027,7 @@ Apache License
    limitations under the License.
 ```
 
-### Text 192
+### Text 193
 
 Used by: windows 0.62.2, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.2.1, windows-numerics 0.3.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.61.2, windows-threading 0.2.1, windows-version 0.1.7
 
@@ -13021,7 +13055,7 @@ MIT License
     SOFTWARE
 ```
 
-### Text 193
+### Text 194
 
 Used by: winnow 1.0.5
 
@@ -13046,7 +13080,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### Text 194
+### Text 195
 
 Used by: wry 0.57.2
 
@@ -13074,7 +13108,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 195
+### Text 196
 
 Used by: wry 0.57.2
 
@@ -13101,7 +13135,7 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/wry.git
 Creator: Person: Daniel Thompson-Yvetot
 ```
 
-### Text 196
+### Text 197
 
 Used by: zlib-rs 0.6.8
 
@@ -13127,7 +13161,7 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 ```
 
-### Text 197
+### Text 198
 
 Used by: zune-core 0.5.3, zune-jpeg 0.5.15
 
@@ -13155,7 +13189,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 198
+### Text 199
 
 Used by: zune-core 0.5.3, zune-jpeg 0.5.15
 

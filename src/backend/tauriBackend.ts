@@ -61,6 +61,10 @@ export const tauriBackend: Backend = {
     return invoke<void>("open_window", { files: paths });
   },
 
+  openLink(url) {
+    return invoke<void>("open_link", { url });
+  },
+
   exportDocument(model, outPath, passwords, flatten = false) {
     return invoke<ExportSummary>("export_document", { model, outPath, passwords, flatten });
   },

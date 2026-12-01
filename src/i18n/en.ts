@@ -103,6 +103,18 @@ export const en: Strings = {
     cancel: "Cancel",
   },
 
+  links: {
+    title: "Open link",
+    question: "This address will open in your default browser or mail program. Check that it is the one you expect.",
+    open: "Open",
+    cancel: "Cancel",
+    blocked: "This link can't be opened. Only web (http, https) and mail addresses are opened.",
+    missingPage: "The page this link points to is not in the document now.",
+    failed: "Couldn't open the link.",
+    goTo: "Go to another place in the document",
+    named: { NextPage: "Go to the next page", PrevPage: "Go to the previous page", FirstPage: "Go to the first page", LastPage: "Go to the last page" },
+  },
+
   unsaved: {
     title: "You have unsaved changes",
     newDocument: "Save the current document before starting a new one?",
@@ -250,6 +262,8 @@ export const en: Strings = {
     invalid_image: "Could not read the image. The file may be damaged.",
     io: "Could not read or write the file. Check that the file exists, that no other program is using it, and that you can write to the folder.",
     output_is_source: "You can't save over an open source file. Choose another name.",
+    link_not_allowed: "Only web (http, https) and mail addresses can be opened.",
+    link_failed: "Couldn't start the default browser or mail program.",
     invalid_model: "Could not save because the document state is invalid.",
     signature_missing: "A signature image is missing. If a signature deleted from the library is still in the document, remove it and save again.",
     unknown_signature: "This signature is not in the library.",

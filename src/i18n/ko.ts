@@ -102,6 +102,18 @@ export const ko = {
     cancel: "취소",
   },
 
+  links: {
+    title: "링크 열기",
+    question: "다음 주소를 기본 브라우저나 메일 프로그램으로 엽니다. 주소가 맞는지 확인하세요.",
+    open: "열기",
+    cancel: "취소",
+    blocked: "이 링크는 열 수 없습니다. 웹 주소(http, https)와 메일 주소만 엽니다.",
+    missingPage: "링크가 가리키는 쪽이 지금 문서에 없습니다.",
+    failed: "링크를 열지 못했습니다.",
+    goTo: "문서의 다른 위치로 이동",
+    named: { NextPage: "다음 쪽으로 이동", PrevPage: "이전 쪽으로 이동", FirstPage: "첫 쪽으로 이동", LastPage: "마지막 쪽으로 이동" },
+  },
+
   unsaved: {
     title: "저장하지 않은 변경이 있습니다",
     newDocument: "새 문서를 시작하기 전에 지금 문서를 저장할까요?",
@@ -249,6 +261,8 @@ export const ko = {
     invalid_image: "이미지를 읽을 수 없습니다. 파일이 손상되었을 수 있습니다.",
     io: "파일을 읽거나 쓸 수 없습니다. 파일이 있는지, 다른 프로그램이 쓰고 있지 않은지, 폴더에 쓸 권한이 있는지 확인하세요.",
     output_is_source: "열려 있는 원본 파일에는 저장할 수 없습니다. 다른 이름을 고르세요.",
+    link_not_allowed: "웹 주소(http, https)와 메일 주소만 열 수 있습니다.",
+    link_failed: "기본 브라우저나 메일 프로그램을 열지 못했습니다.",
     invalid_model: "문서 상태가 올바르지 않아 저장하지 못했습니다.",
     signature_missing: "서명 이미지를 찾을 수 없습니다. 보관함에서 지운 서명이 문서에 남아 있으면 그 서명을 지운 뒤 저장하세요.",
     unknown_signature: "보관함에 없는 서명입니다.",

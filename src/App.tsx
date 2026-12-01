@@ -2,6 +2,7 @@
 import { clearTextSelection, hasTextSelection } from "./viewer/textLayer";
 import { printDocument } from "./app/print";
 import { IncomingFilesDialog } from "./components/IncomingFilesDialog";
+import { LinkDialog } from "./components/LinkDialog";
 import { useEffect, useRef } from "react";
 import { addFiles, openIncoming, pickAndAddFiles } from "./app/actions";
 import { deleteTargets, rotateTargets } from "./app/pageActions";
@@ -285,6 +286,7 @@ export default function App() {
       <SavingDialog />
       <UnsavedDialog />
       <IncomingFilesDialog />
+      <LinkDialog />
       <SignatureDialog />
       <HelpDialog />
       <AboutDialog />

@@ -463,6 +463,111 @@ fn text_tm() -> Document {
     finish(doc, pages_id, vec![page])
 }
 
+/// Link annotations (M17). Page 1 has six 24 pt lines at x = 60, each covered by a link:
+/// a web address (baseline 760), an explicit destination on page 3 (/XYZ, top 300, at 710),
+/// a named destination on page 2 (/FitH 500, at 660), a `javascript:` address (610), the
+/// named action NextPage (560) and a `mailto:` address (510). Page 2 (/Rotate 90) links back
+/// to page 1 (/Fit) from its first line; page 3 has a line at baseline 300.
+fn links() -> Document {
+    let mut doc = Document::with_version("1.7");
+    let pages_id = doc.new_object_id();
+    let ids: Vec<ObjectId> = (0..3).map(|_| doc.new_object_id()).collect();
+    let font = doc.add_object(helvetica());
+    let line_rect = |y: f64, w: f64| rect([55.0, y - 8.0, 60.0 + w, y + 22.0]);
+    let link = |doc: &mut Document, r: Object, action: Dictionary| {
+        doc.add_object(dictionary! {
+            "Type" => "Annot", "Subtype" => "Link", "Rect" => r,
+            "Border" => vec![0.into(), 0.into(), 0.into()], "A" => action,
+        })
+    };
+    let uri = |u: &str| dictionary! { "S" => "URI", "URI" => Object::string_literal(u) };
+    let p1 = [
+        (
+            760.0,
+            "Visit example.com",
+            uri("https://example.com/humblepdf"),
+        ),
+        (
+            710.0,
+            "Go to page 3",
+            dictionary! { "S" => "GoTo", "D" => vec![ids[2].into(), "XYZ".into(), 0.into(), 300.into(), Object::Null] },
+        ),
+        (
+            660.0,
+            "Chapter two",
+            dictionary! { "S" => "GoTo", "D" => Object::string_literal("chapter2") },
+        ),
+        (610.0, "Bad link", uri("javascript:alert(1)")),
+        (
+            560.0,
+            "Next page",
+            dictionary! { "S" => "Named", "N" => "NextPage" },
+        ),
+        (510.0, "Mail us", uri("mailto:someone@example.com")),
+    ];
+    let mut content = String::new();
+    let mut annots = Vec::new();
+    for (y, text, action) in p1 {
+        content.push_str(&format!(
+            "BT /F1 24 Tf 60 {y} Td ({text}) Tj ET
+"
+        ));
+        annots.push(Object::Reference(link(
+            &mut doc,
+            line_rect(y, 240.0),
+            action,
+        )));
+    }
+    let back = link(
+        &mut doc,
+        line_rect(760.0, 200.0),
+        dictionary! { "S" => "GoTo", "D" => vec![ids[0].into(), "Fit".into()] },
+    );
+    let pages: [(String, Vec<Object>, i64); 3] = [
+        (content, annots, 0),
+        (
+            "BT /F1 24 Tf 60 760 Td (Back to page 1) Tj ET
+"
+            .into(),
+            vec![back.into()],
+            90,
+        ),
+        (
+            "BT /F1 24 Tf 60 300 Td (Page three) Tj ET
+"
+            .into(),
+            vec![],
+            0,
+        ),
+    ];
+    for (i, (c, a, rotate)) in pages.into_iter().enumerate() {
+        let c = doc.add_object(Stream::new(Dictionary::new(), c.into_bytes()));
+        let mut page = dictionary! {
+            "Type" => "Page", "Parent" => pages_id, "MediaBox" => rect(A4), "Rotate" => rotate,
+            "Resources" => dictionary! { "Font" => dictionary! { "F1" => font } },
+            "Contents" => c,
+        };
+        if !a.is_empty() {
+            page.set("Annots", a);
+        }
+        doc.objects.insert(ids[i], Object::Dictionary(page));
+    }
+    let mut doc = finish(doc, pages_id, ids.clone());
+    // The named destination lives in the catalog's /Dests dictionary.
+    let dests = doc.add_object(dictionary! {
+        "chapter2" => vec![ids[1].into(), "FitH".into(), 500.into()],
+    });
+    let root = doc
+        .trailer
+        .get(b"Root")
+        .and_then(Object::as_reference)
+        .expect("root");
+    doc.get_dictionary_mut(root)
+        .expect("catalog")
+        .set("Dests", dests);
+    doc
+}
+
 /// ~50MB: four pages, each with an incompressible 2048x2048 RGB noise image.
 fn large() -> Document {
     let mut doc = Document::with_version("1.7");
@@ -691,6 +796,7 @@ fn main() {
     save(korean_embedded(), &root.join("korean_embedded.pdf"), true);
     save(text_select(), &root.join("text_select.pdf"), true);
     save(text_tm(), &root.join("text_tm.pdf"), true);
+    save(links(), &root.join("links.pdf"), true);
     save(
         korean_nonembedded(),
         &root.join("korean_nonembedded.pdf"),

@@ -1,5 +1,6 @@
 //! Tauri shell. Commands stay thin: they call humblepdf-core and do file I/O.
 
+mod links;
 mod signatures;
 
 use std::collections::HashMap;
@@ -407,6 +408,25 @@ fn second_launch(app: &AppHandle, argv: Vec<String>, cwd: String) {
 
 /// M0 measurement hook: when HUMBLEPDF_BENCH is set to a PDF path, the frontend opens it,
 /// reports the time to first page through `bench_report`, and the app exits.
+/// Opens a web or mail link the user confirmed in the default browser or mail program
+/// (M17, D52). The address is checked again here; nothing else is opened.
+#[tauri::command]
+fn open_link(url: String) -> Result<(), ErrorPayload> {
+    if !links::allowed_link(&url) {
+        return Err(ErrorPayload {
+            code: "link_not_allowed",
+            message: "link not allowed".into(),
+        });
+    }
+    tauri_plugin_opener::open_url(&url, None::<&str>).map_err(|e| {
+        eprintln!("open link failed: {e}");
+        ErrorPayload {
+            code: "link_failed",
+            message: "could not open the link".into(),
+        }
+    })
+}
+
 #[tauri::command]
 fn bench_config() -> Option<String> {
     std::env::var("HUMBLEPDF_BENCH").ok()
@@ -479,6 +499,7 @@ pub fn run() {
             bundled_font,
             startup_files,
             open_window,
+            open_link,
             bench_config,
             bench_report
         ])
