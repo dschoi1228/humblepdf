@@ -24,6 +24,7 @@ export type HelpAction =
   | "selectAll"
   | "rotate"
   | "deletePages"
+  | "thumbnailMove"
   | "tools"
   | "highlightText"
   | "markText"
@@ -94,6 +95,8 @@ export const HELP: HelpEntry[] = [
     ],
   },
   { group: "pages", action: "deletePages", keys: ["Delete"], probes: [[{ code: "Delete" }, "delete"]] },
+  // In the thumbnail panel: handled by the panel, not the global key map (M18).
+  { group: "pages", action: "thumbnailMove", keys: ["← ↑ → ↓", "Home", "End"] },
   {
     group: "tools",
     action: "tools",

@@ -222,6 +222,7 @@ export const en: Strings = {
       selectAll: "Select all pages",
       rotate: "Rotate pages left or right",
       deletePages: "Delete the selected pages (when no object is selected)",
+      thumbnailMove: "Go to the previous, next, first or last page (in the thumbnails; Shift selects a range)",
       tools: "Select, text, highlight, underline, strikeout, rectangle, ellipse, line, arrow and signature tools",
       highlightText: "Highlight the selected page text (when text is selected)",
       markText: "Underline or strike out the selected page text (when text is selected)",

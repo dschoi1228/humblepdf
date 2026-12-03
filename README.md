@@ -45,7 +45,8 @@ Delete those folders to remove everything the app has stored.
 
 - Add PDFs (including password-protected ones) and JPG/PNG images, merged into one document.
   You can also choose HumblePDF in **Open with** or make it the default app for PDFs
-- Continuous scrolling viewer with thumbnails and zoom from 25% to 400%
+- Continuous scrolling viewer with thumbnails and zoom from 25% to 400%. Click a thumbnail,
+  then use the arrow keys (or **Home**/**End**) to go through the pages
 - Select page text with the mouse (drag, double-click for a word, triple-click for a line)
   and copy it with **Ctrl+C**
 - Find text in the document with **Ctrl+F** (**Enter**/**F3** for the next match)

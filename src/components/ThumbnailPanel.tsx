@@ -1,7 +1,8 @@
 // Left thumbnail panel (SPEC 6.2, 6.3): virtualized list, low-scale renders cached per page
 // and look (rotation, fit), rendered after the main view (lower priority).
 // Click selects and goes to a page (Ctrl toggles, Shift selects a range); dragging moves the
-// selected pages with pointer events (D24); right click opens the page menu.
+// selected pages with pointer events (D24); right click opens the page menu. With a thumbnail
+// focused, the arrow keys and Home/End move between pages like a click (M18, D53).
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { Page } from "../bindings/Page";
 import { movePagesTo } from "../app/pageActions";
@@ -14,6 +15,7 @@ import { renderLook, renderPageCanvas } from "../viewer/pageRenderer";
 import { PRIORITY, scheduler } from "../viewer/renderScheduler";
 import { thumbCache } from "../viewer/thumbCache";
 import { autoScrollStep, DRAG_THRESHOLD, dropIndex, dropLineY } from "../viewer/thumbDrag";
+import { thumbMove, thumbTarget } from "../viewer/thumbKeys";
 import { PageContextMenu } from "./PageContextMenu";
 import { ObjectsView } from "./ObjectLayer";
 import { displayRotation, viewportTransform } from "../coords";
@@ -154,15 +156,19 @@ export function ThumbnailPanel() {
     };
   }, []);
 
-  // Keep the current page's thumbnail in view.
-  useEffect(() => {
+  /** Scrolls the panel so thumbnail `index` is in view. */
+  const reveal = useCallback((index: number) => {
     const el = scrollRef.current;
-    if (!el || currentPage >= layout.tops.length) return;
-    const top = layout.tops[currentPage];
-    const bottom = top + layout.heights[currentPage] + LABEL_SPACE;
+    const l = layoutRef.current;
+    if (!el || index >= l.tops.length) return;
+    const top = l.tops[index];
+    const bottom = top + l.heights[index] + LABEL_SPACE;
     if (top < el.scrollTop) el.scrollTop = top - PADDING;
     else if (bottom > el.scrollTop + el.clientHeight) el.scrollTop = bottom - el.clientHeight + PADDING;
-  }, [currentPage, layout]);
+  }, []);
+
+  // Keep the current page's thumbnail in view.
+  useEffect(() => reveal(currentPage), [currentPage, layout, reveal]);
 
   // ---- Drag to reorder (D24) ----
   const drag = useRef<Drag | null>(null);
@@ -268,6 +274,55 @@ export function ThumbnailPanel() {
     if (!e.ctrlKey && !e.shiftKey) useViewStore.getState().goToPage(index);
   }, []);
 
+  // ---- Keyboard (M18, D53) ----
+  /** Thumbnail to focus once it is rendered (the list only renders what is in view). */
+  const focusId = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const id = focusId.current;
+    if (!id) return;
+    const el = scrollRef.current?.querySelector<HTMLElement>(`[data-page-id="${CSS.escape(id)}"]`);
+    if (!el) return;
+    focusId.current = null;
+    el.focus({ preventScroll: true });
+  });
+
+  // A press outside the panel ends its keyboard focus, even where the page view keeps the
+  // browser from moving the focus (objects, text): the arrows then nudge objects again.
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      const panel = scrollRef.current;
+      const active = document.activeElement;
+      if (!panel || !(active instanceof HTMLElement) || !panel.contains(active)) return;
+      if (e.target instanceof Node && panel.contains(e.target)) return;
+      active.blur();
+    };
+    window.addEventListener("pointerdown", onDown, true);
+    return () => window.removeEventListener("pointerdown", onDown, true);
+  }, []);
+
+  const onKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      const move = thumbMove(e);
+      const from = (e.target as HTMLElement).closest<HTMLElement>("[data-page-id]")?.dataset.pageId;
+      if (!move || !from || drag.current?.active) return;
+      const st = useDocumentStore.getState();
+      const pages = st.doc.pages;
+      const at = pages.findIndex((p) => p.id === from);
+      if (at < 0) return;
+      // Handled here: not the panel's scrolling nor the global keys (nudging an object).
+      e.preventDefault();
+      e.stopPropagation();
+      const to = thumbTarget(at, move, pages.length);
+      const id = pages[to].id;
+      st.click(id, { ctrl: false, shift: e.shiftKey });
+      useViewStore.getState().goToPage(to);
+      focusId.current = id;
+      reveal(to);
+      setVp((v) => ({ ...v, top: scrollRef.current?.scrollTop ?? v.top }));
+    },
+    [reveal],
+  );
+
   // Right click on a page that is not selected selects only that page first.
   const onContextMenu = useCallback((e: React.MouseEvent) => {
     const id = (e.target as HTMLElement).closest<HTMLElement>("[data-page-id]")?.dataset.pageId;
@@ -309,6 +364,7 @@ export function ThumbnailPanel() {
           (dragView ? "cursor-grabbing" : "")
         }
         onContextMenu={onContextMenu}
+        onKeyDown={onKeyDown}
         data-testid="thumbnail-panel"
         data-dragging={dragView ? "1" : undefined}
       >
