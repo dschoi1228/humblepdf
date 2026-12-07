@@ -258,9 +258,15 @@ export function PageView() {
   const contentWidth = Math.max(layout.maxWidth + 2 * VIEW_PADDING, vp.width);
 
   // Track scroll position and size.
+  /**
+   * Scroll position as last set by the user or the app. Zooming out shortens the content, and
+   * the browser clamps `scrollTop` before the zoom code runs; this keeps the place to restore.
+   */
+  const lastScroll = useRef({ top: 0, left: 0 });
   const syncViewport = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
+    lastScroll.current = { top: el.scrollTop, left: el.scrollLeft };
     const next = { top: el.scrollTop, left: el.scrollLeft, width: el.clientWidth, height: el.clientHeight };
     setVp((v) =>
       v.top === next.top && v.left === next.left && v.width === next.width && v.height === next.height ? v : next,
@@ -272,6 +278,11 @@ export function PageView() {
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(syncViewport);
   }, [syncViewport]);
+  const onScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (el) lastScroll.current = { top: el.scrollTop, left: el.scrollLeft };
+    readViewport();
+  }, [readViewport]);
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -305,11 +316,11 @@ export function PageView() {
     const rect = el.getBoundingClientRect();
     const offY = anchor ? anchor.clientY - rect.top : 0;
     const offX = anchor ? anchor.clientX - rect.left : el.clientWidth / 2;
-    const y = el.scrollTop + offY;
+    const y = lastScroll.current.top + offY;
     const i = Math.max(0, pageAtY(prev.layout, y));
     const fracY = (y - prev.layout.tops[i]) / prev.layout.heights[i];
     const prevLeft = (prev.contentWidth - prev.layout.widths[i]) / 2;
-    const fracX = (el.scrollLeft + offX - prevLeft) / prev.layout.widths[i];
+    const fracX = (lastScroll.current.left + offX - prevLeft) / prev.layout.widths[i];
     const newLeft = (contentWidth - layout.widths[i]) / 2;
     el.scrollTop = layout.tops[i] + fracY * layout.heights[i] - offY;
     el.scrollLeft = newLeft + fracX * layout.widths[i] - offX;
@@ -389,7 +400,7 @@ export function PageView() {
   return (
     <div
       ref={scrollRef}
-      onScroll={readViewport}
+      onScroll={onScroll}
       className="relative h-full overflow-auto bg-neutral-200 select-none"
       data-testid="page-view"
       data-scale={scale}
